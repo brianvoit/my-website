@@ -5,3 +5,6 @@ dist
 .astro
 .claude/launch.json
 .env*
+dist-drafts
+test-results
+playwright-report

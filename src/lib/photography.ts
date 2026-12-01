@@ -2,9 +2,9 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type PhotoProject = CollectionEntry<'photography'>;
 
-/** Published photo projects, newest first. Drafts show in `npm run dev` only. */
+/** Published photo projects, newest first. Drafts show in `npm run dev` and SHOW_DRAFTS=true builds. */
 export async function getPhotoProjects(): Promise<PhotoProject[]> {
-  const all = await getCollection('photography', ({ data }) => import.meta.env.DEV || !data.draft);
+  const all = await getCollection('photography', ({ data }) => import.meta.env.DEV || process.env.SHOW_DRAFTS === 'true' || !data.draft);
   return all.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
 

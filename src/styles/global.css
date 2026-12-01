@@ -7,9 +7,9 @@
   --chip-bg: #EFE3CF; --chip-fg: #2B201B; --hero-chip-bg: #FBF4E8; --hero-chip-fg: #2B201B;
   --strong-bg: #2B201B; --strong-fg: #FBF4E8;
   --pill1-bg: #2B201B; --pill1-fg: #FBF4E8; --pill2-bg: #FBF4E8; --pill2-fg: #2B201B;
-  --t1-bg: #C4623F; --t1-fg: #FFF6EA; --t1-num: #E3A92B; --t1-btn-bg: #FBF4E8; --t1-btn-fg: #2B201B;
-  --t2-bg: #A8B79A; --t2-fg: #2B201B; --t2-num: #4F6B4A; --t2-btn-bg: #2B201B; --t2-btn-fg: #FBF4E8;
-  --t3-bg: #E3A92B; --t3-fg: #2B201B; --t3-num: #A84A2B; --t3-btn-bg: #2B201B; --t3-btn-fg: #FBF4E8;
+  --t1-bg: #A84A2B; --t1-fg: #FFF6EA; --t1-num: #F2C66B; --t1-btn-bg: #FBF4E8; --t1-btn-fg: #2B201B;
+  --t2-bg: #A8B79A; --t2-fg: #2B201B; --t2-num: #3E5A3A; --t2-btn-bg: #2B201B; --t2-btn-fg: #FBF4E8;
+  --t3-bg: #E3A92B; --t3-fg: #2B201B; --t3-num: #8F3D22; --t3-btn-bg: #2B201B; --t3-btn-fg: #FBF4E8;
   --more-bg: #2B201B; --more-fg: #FBF4E8;
   --contact-bg: #2B201B; --contact-ink: #FBF4E8; --contact-hi: #E3A92B; --contact-bang: #C4623F; --contact-dot: #E3A92B; --contact-foot: #CDBBA8;
   --sage: #4F6B4A; --cream: #FBF4E8;
@@ -27,9 +27,9 @@
     --chip-bg: #33251F; --chip-fg: #FBF4E8; --hero-chip-bg: #3D2D26; --hero-chip-fg: #FBF4E8;
     --strong-bg: #E3A92B; --strong-fg: #1F1612;
     --pill1-bg: #E3A92B; --pill1-fg: #1F1612; --pill2-bg: #FBF4E8; --pill2-fg: #1F1612;
-    --t1-bg: #C4623F; --t1-fg: #FFF6EA; --t1-num: #F2C66B; --t1-btn-bg: #1F1612; --t1-btn-fg: #FBF4E8;
-    --t2-bg: #A8B79A; --t2-fg: #1F1612; --t2-num: #4F6B4A; --t2-btn-bg: #1F1612; --t2-btn-fg: #FBF4E8;
-    --t3-bg: #E3A92B; --t3-fg: #1F1612; --t3-num: #A84A2B; --t3-btn-bg: #1F1612; --t3-btn-fg: #FBF4E8;
+    --t1-bg: #A84A2B; --t1-fg: #FFF6EA; --t1-num: #F2C66B; --t1-btn-bg: #1F1612; --t1-btn-fg: #FBF4E8;
+    --t2-bg: #A8B79A; --t2-fg: #1F1612; --t2-num: #3E5A3A; --t2-btn-bg: #1F1612; --t2-btn-fg: #FBF4E8;
+    --t3-bg: #E3A92B; --t3-fg: #1F1612; --t3-num: #8F3D22; --t3-btn-bg: #1F1612; --t3-btn-fg: #FBF4E8;
     --more-bg: #FBF4E8; --more-fg: #1F1612;
     --contact-bg: #33251F; --contact-ink: #FBF4E8; --contact-hi: #E3A92B; --contact-bang: #E8866A; --contact-dot: #C4623F; --contact-foot: #BFAE9F;
   }
@@ -68,7 +68,10 @@ img { display: block; max-width: 100%; height: auto; }
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
   padding-top: 24px;
 }
-.logo { text-decoration: none; font-size: 32px; line-height: 1; }
+.logo {
+  text-decoration: none; font-size: 32px; line-height: 1;
+  display: inline-flex; align-items: center; min-height: 48px; min-width: 48px;
+}
 .site-nav { display: flex; flex-wrap: wrap; gap: 8px; font-weight: 900; font-size: 16px; }
 .chip {
   text-decoration: none; display: inline-flex; align-items: center; gap: 8px;

@@ -121,16 +121,23 @@ const tones = ['t1', 't2', 't3'];
   .work .section-title { margin-bottom: 32px; }
   .projects { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
   .project {
-    text-decoration: none; display: flex; flex-wrap: wrap; align-items: center; gap: 20px 36px;
+    text-decoration: none;
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 20px 36px;
     border-radius: 48px; padding: 36px 40px;
     transition: transform .2s ease;
+  }
+  .project-cta { justify-self: end; white-space: nowrap; }
+  /* Tablets: button moves under the text, lined up with it. */
+  @media (max-width: 900px) {
+    .project { grid-template-columns: auto minmax(0, 1fr); }
+    .project-cta { grid-column: 2; justify-self: start; }
   }
   .project:hover { transform: translateX(10px); }
   .t1 { background: var(--t1-bg); color: var(--t1-fg); --num: var(--t1-num); --btn-bg: var(--t1-btn-bg); --btn-fg: var(--t1-btn-fg); }
   .t2 { background: var(--t2-bg); color: var(--t2-fg); --num: var(--t2-num); --btn-bg: var(--t2-btn-bg); --btn-fg: var(--t2-btn-fg); }
   .t3 { background: var(--t3-bg); color: var(--t3-fg); --num: var(--t3-num); --btn-bg: var(--t3-btn-bg); --btn-fg: var(--t3-btn-fg); }
   .num { font-size: 120px; line-height: .8; color: var(--num); }
-  .project-body { flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  .project-body { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
   .project-name { font-size: clamp(36px, 6vw, 80px); line-height: .9; overflow-wrap: break-word; }
   .project-desc { font-size: 19px; font-weight: 800; line-height: 1.5; max-width: 30em; }
   .project-cta { background: var(--btn-bg); color: var(--btn-fg); border-radius: 999px; padding: 16px 24px; font-weight: 900; font-size: 17px; }
@@ -149,9 +156,13 @@ const tones = ['t1', 't2', 't3'];
 
   @media (max-width: 640px) {
     .hero { border-radius: 0 0 40px 40px; }
+    /* Keep the decorative circles out from behind the text on small screens. */
+    .blob1 { width: 260px; height: 260px; right: -110px; top: -150px; }
+    .blob2 { width: 200px; height: 200px; border-radius: 56px; left: -70px; bottom: -165px; }
     .hero-name { margin-top: 56px; }
     .intro { font-size: 19px; }
-    .project { padding: 28px 24px; border-radius: 36px; }
+    .project { grid-template-columns: minmax(0, 1fr); padding: 28px 24px; border-radius: 36px; }
+    .project-cta { grid-column: 1; }
     .num { font-size: 64px; }
     .project-desc { font-size: 17px; }
   }

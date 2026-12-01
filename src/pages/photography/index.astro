@@ -8,7 +8,7 @@ import { getPhotoProjects } from '../../lib/photography';
 const projects = await getPhotoProjects();
 ---
 
-<Base title="Photography" description={site.photographyIntro || `Photography projects by ${site.name}.`}>
+<Base title="Photography" description={site.photographyIntro || `Photography projects by ${site.name}. Open any project to see its full gallery.`}>
   <div class="wrap">
     <Header current="photos" />
     <section class="head" aria-labelledby="title">
