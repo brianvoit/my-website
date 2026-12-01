@@ -15,7 +15,7 @@ export const site = {
   photographyIntro: '', // one line about what you shoot
 
   // Links
-  email: '', // e.g. 'hello@brianvoit.com'. Shows the "Email me" button.
+  email: 'contact@brianvoit.com', // Shows the "Email me" button.
   linkedin: '', // full URL. Shows the "LinkedIn" button.
   github: 'https://github.com/brianvoit',
   opinions: 'https://bittersunshine.com',
