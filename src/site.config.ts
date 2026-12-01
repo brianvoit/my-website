@@ -2,7 +2,7 @@
 
 export const site = {
   name: 'Brian Voit',
-  url: 'https://brianvoit.com',
+  url: 'https://www.brianvoit.com',
   description:
     'Brian Voit builds small, useful tools: browser extensions, a daily poker trainer, games, and photography. Based in Minnesota.',
 
