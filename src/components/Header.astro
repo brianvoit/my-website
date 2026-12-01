@@ -1,0 +1,27 @@
+---
+import { site } from '../site.config';
+
+interface Props {
+  onHero?: boolean;
+  current?: 'work' | 'photos';
+}
+
+const { onHero = false, current } = Astro.props;
+---
+
+<header class:list={['site-header', { 'on-hero': onHero }]}>
+  <a href="/" class="logo fat" aria-label={`${site.name}, home`}>bv.</a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="/#work" class="chip" aria-current={current === 'work' ? 'page' : undefined}>Work</a>
+    <a href="/photography" class="chip" aria-current={current === 'photos' ? 'page' : undefined}>Photos</a>
+    {
+      site.opinions && (
+        <a href={site.opinions} class="chip chip-sage" target="_blank" rel="noopener">
+          Opinions <span aria-hidden="true">↗</span>
+          <span class="visually-hidden">(opens in a new tab)</span>
+        </a>
+      )
+    }
+    <a href="#contact" class="chip chip-strong">Hire me</a>
+  </nav>
+</header>

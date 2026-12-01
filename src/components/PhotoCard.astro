@@ -1,0 +1,58 @@
+---
+import { Picture } from 'astro:assets';
+import { photoCount, projectHref, type PhotoProject } from '../lib/photography';
+
+interface Props {
+  project: PhotoProject;
+  size?: 'large' | 'small';
+  badge?: string;
+  sizes?: string;
+}
+
+const { project, size = 'small', badge, sizes = '(min-width: 900px) 33vw, 100vw' } = Astro.props;
+const { title, date, cover, coverAlt } = project.data;
+const year = date.getFullYear();
+---
+
+<a class:list={['photo-card', size]} href={projectHref(project)}>
+  <span class="cover">
+    <Picture
+      src={cover}
+      alt={coverAlt}
+      formats={['avif', 'webp']}
+      widths={size === 'large' ? [640, 960, 1400] : [480, 800]}
+      sizes={sizes}
+      loading="lazy"
+    />
+    {badge && <span class="badge">{badge}</span>}
+  </span>
+  <span class="meta">
+    <span class="title fat">{title}</span>
+    <span class="sub">{year}{size === 'large' && ` · ${photoCount(project)} photos`}</span>
+  </span>
+</a>
+
+<style>
+  .photo-card { text-decoration: none; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .cover {
+    position: relative; display: block; overflow: hidden;
+    border-radius: 40px; background: var(--chip-bg);
+    transition: transform .25s ease;
+  }
+  .large .cover { border-radius: 48px; }
+  .photo-card:hover .cover { transform: scale(1.02) rotate(-.6deg); }
+  .cover :global(img) { width: 100%; height: 214px; object-fit: cover; }
+  .large .cover :global(img) { height: clamp(320px, 45vw, 540px); }
+  .badge {
+    position: absolute; left: 24px; top: 24px;
+    background: #E3A92B; color: #2B201B; border-radius: 999px;
+    padding: 10px 16px; font-weight: 900; font-size: 14px; letter-spacing: .06em; text-transform: uppercase;
+  }
+  .meta {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+    gap: 4px 16px; padding: 0 10px;
+  }
+  .title { font-size: 30px; line-height: 1; overflow-wrap: break-word; }
+  .large .title { font-size: clamp(32px, 4vw, 44px); }
+  .sub { font-weight: 800; font-size: 15px; color: var(--muted); }
+</style>

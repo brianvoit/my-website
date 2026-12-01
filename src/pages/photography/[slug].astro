@@ -1,0 +1,128 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { Image, Picture } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import { getPhotoProjects, photoCount, projectHref, type PhotoProject } from '../../lib/photography';
+
+export const getStaticPaths = (async () => {
+  const projects = await getPhotoProjects();
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, next: projects.length > 1 ? projects[(i + 1) % projects.length] : undefined },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  project: PhotoProject;
+  next?: PhotoProject;
+}
+
+const { project, next } = Astro.props;
+const { title, date, location, camera, cover, coverAlt, photos } = project.data;
+const { Content } = await render(project);
+const tags = [String(date.getFullYear()), location, camera].filter(Boolean);
+---
+
+<Base title={title} description={project.body?.trim().split('\n')[0] || `${title}, a photo project by Brian Voit.`} image={cover.src}>
+  <div class="wrap">
+    <Header current="photos" />
+
+    <section class="head" aria-labelledby="title">
+      <a class="back" href="/photography"><span aria-hidden="true">←</span> All photography</a>
+      <h1 id="title" class="fat title">{title}</h1>
+      <div class="tags">
+        {tags.map((t) => <span class="tag">{t}</span>)}
+        <span class="tag tag-sage">{photoCount(project)} photos</span>
+      </div>
+      <div class="intro"><Content /></div>
+    </section>
+
+    <figure class="lead">
+      <Picture
+        src={cover}
+        alt={coverAlt}
+        formats={['avif', 'webp']}
+        widths={[800, 1400, 2000]}
+        sizes="(min-width: 1240px) 1192px, 100vw"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </figure>
+
+    {
+      photos.length > 0 && (
+        <section class="gallery" aria-label="Photos">
+          {photos.map((photo) => (
+            <figure class="shot">
+              <a href={photo.src.src} aria-label={`Open full size: ${photo.alt}`}>
+                <Image
+                  src={photo.src}
+                  alt={photo.alt}
+                  widths={[400, 800, 1200]}
+                  sizes="(min-width: 1100px) 33vw, (min-width: 700px) 50vw, 100vw"
+                  loading="lazy"
+                />
+              </a>
+              {photo.caption && <figcaption>{photo.caption}</figcaption>}
+            </figure>
+          ))}
+        </section>
+      )
+    }
+
+    {
+      next && (
+        <a class="next" href={projectHref(next)}>
+          <span class="next-text">
+            <span class="next-label">Next project</span>
+            <span class="fat next-title">{next.data.title}</span>
+          </span>
+          <span class="next-arrow" aria-hidden="true">→</span>
+        </a>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  .head { padding: 48px 0 40px; }
+  .back { text-decoration: none; display: inline-flex; gap: 10px; font-weight: 900; font-size: 16px; padding: 12px 0; }
+  .title { margin: 20px 0 0; font-size: clamp(56px, 12vw, 168px); line-height: .82; letter-spacing: -0.01em; overflow-wrap: break-word; }
+  .tags { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .tag { background: var(--chip-bg); color: var(--chip-fg); border-radius: 999px; padding: 12px 18px; font-weight: 900; font-size: 15px; }
+  .tag-sage { background: var(--sage); color: var(--cream); }
+  .intro { margin-top: 32px; max-width: 36em; font-size: 21px; font-weight: 700; line-height: 1.6; color: var(--muted); }
+  .intro :global(p) { margin: 0 0 1em; }
+
+  .lead { margin: 0; }
+  .lead :global(img) { width: 100%; max-height: 82vh; object-fit: cover; border-radius: 48px; }
+
+  .gallery { margin-top: 18px; columns: 3 300px; column-gap: 18px; }
+  .shot { margin: 0 0 18px; break-inside: avoid; }
+  .shot a { display: block; border-radius: 36px; overflow: hidden; }
+  .shot :global(img) { width: 100%; transition: transform .25s ease; }
+  .shot a:hover :global(img) { transform: scale(1.02); }
+  figcaption { margin: 10px 10px 0; font-size: 14px; font-weight: 700; color: var(--muted); }
+
+  .next {
+    margin-top: 64px; text-decoration: none;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px;
+    background: #A84A2B; color: #FFF6EA; border-radius: 48px; padding: 40px 44px;
+    transition: transform .2s ease;
+  }
+  .next:hover { transform: translateX(8px); }
+  .next-text { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .next-label { font-weight: 900; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; }
+  .next-title { font-size: clamp(40px, 6vw, 80px); line-height: .9; overflow-wrap: break-word; }
+  .next-arrow {
+    width: 84px; height: 84px; border-radius: 50%; background: #FBF4E8; color: #2B201B;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 900;
+  }
+
+  @media (max-width: 640px) {
+    .lead :global(img) { border-radius: 32px; }
+    .next { padding: 28px; border-radius: 36px; }
+  }
+</style>

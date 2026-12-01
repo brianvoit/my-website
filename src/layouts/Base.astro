@@ -1,0 +1,41 @@
+---
+import '@fontsource/bagel-fat-one/400.css';
+import '@fontsource-variable/nunito';
+import '../styles/global.css';
+import { site } from '../site.config';
+import Contact from '../components/Contact.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+}
+
+const { title, description = site.description, image } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : site.name;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#E3A92B" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#2B201B" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body>
+    <slot />
+    <Contact />
+  </body>
+</html>

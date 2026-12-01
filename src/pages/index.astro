@@ -1,0 +1,158 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import PhotoCard from '../components/PhotoCard.astro';
+import { site, projects } from '../site.config';
+import { getPhotoProjects } from '../lib/photography';
+
+const photoProjects = (await getPhotoProjects()).slice(0, 3);
+const [featured, ...others] = photoProjects;
+const tones = ['t1', 't2', 't3'];
+---
+
+<Base>
+  <section class="hero" aria-label="Intro">
+    <div class="blob blob1" aria-hidden="true"></div>
+    <div class="blob blob2" aria-hidden="true"></div>
+    <div class="wrap hero-inner">
+      <Header onHero />
+      <h1 class="fat hero-name">Brian<br /><span class="indent">Voit<span class="dot">.</span></span></h1>
+      <div class="pills">
+        <span class="pill pill1 bob">tools + games</span>
+        <span class="pill pill2">made in Minnesota</span>
+        {site.openTo && <span class="pill pill3">open to {site.openTo}</span>}
+      </div>
+      <p class="intro">{site.intro}</p>
+    </div>
+  </section>
+
+  <section id="work" class="wrap work" aria-labelledby="work-title">
+    <h2 id="work-title" class="fat section-title">Latest <span class="accent">Work</span></h2>
+    <ul class="projects">
+      {
+        projects.map((p, i) => (
+          <li>
+            <a class:list={['project', tones[i % tones.length]]} href={p.href}>
+              <span class="num fat" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span class="project-body">
+                <span class="project-name fat">{p.name}</span>
+                <span class="project-desc">{p.description}</span>
+              </span>
+              <span class="project-cta">{p.cta} →</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="center-row">
+      <a class="btn btn-more" href={site.moreWork}>
+        View more work <span class="btn-icon" aria-hidden="true">↓</span>
+      </a>
+    </div>
+  </section>
+
+  <section id="photos" class="wrap photos" aria-labelledby="photos-title">
+    <div class="photos-head">
+      <h2 id="photos-title" class="fat section-title">Photo<span class="accent">graphy</span></h2>
+      {site.photographyIntro && <p class="photos-intro">{site.photographyIntro}</p>}
+    </div>
+    {
+      featured ? (
+        <div class="photo-grid">
+          <div class="photo-main">
+            <PhotoCard project={featured} size="large" badge="Latest" sizes="(min-width: 900px) 66vw, 100vw" />
+          </div>
+          {others.length > 0 && (
+            <div class="photo-side">
+              {others.map((p) => (
+                <PhotoCard project={p} />
+              ))}
+            </div>
+          )}
+        </div>
+      ) : (
+        <p class="photos-empty">The first photo project is on its way.</p>
+      )
+    }
+    {
+      featured && (
+        <div class="center-row">
+          <a class="btn btn-more" href="/photography">
+            View all photography <span class="btn-icon" aria-hidden="true">→</span>
+          </a>
+        </div>
+      )
+    }
+  </section>
+</Base>
+
+<style>
+  /* Hero */
+  .hero {
+    background: var(--hero-bg);
+    color: var(--hero-name);
+    position: relative;
+    overflow: hidden;
+    border-radius: 0 0 64px 64px;
+  }
+  .blob { position: absolute; }
+  .blob1 { right: -140px; top: -120px; width: 520px; height: 520px; border-radius: 50%; background: var(--blob1); }
+  .blob2 { left: -80px; bottom: -110px; width: 300px; height: 300px; border-radius: 80px; background: var(--blob2); transform: rotate(24deg); }
+  .hero-inner { position: relative; padding-bottom: 96px; }
+  .hero-name {
+    margin: 72px 0 0;
+    font-size: clamp(72px, 19vw, 260px);
+    line-height: .78;
+    letter-spacing: -0.02em;
+    color: var(--hero-name);
+  }
+  .indent { display: inline-block; margin-left: .35em; }
+  .dot { color: var(--hero-dot); }
+  .pills { margin-top: 48px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .pill { display: inline-block; border-radius: 999px; padding: 14px 22px; font-weight: 900; font-size: 18px; }
+  .pill1 { background: var(--pill1-bg); color: var(--pill1-fg); rotate: -4deg; }
+  .pill2 { background: var(--pill2-bg); color: var(--pill2-fg); rotate: 3deg; }
+  .pill3 { background: var(--sage); color: var(--cream); rotate: -2deg; }
+  .bob { animation: bob 3.2s ease-in-out infinite; }
+  .intro { margin: 40px 0 0; max-width: 30em; font-size: 22px; font-weight: 800; line-height: 1.45; color: var(--hero-copy); }
+
+  /* Latest work */
+  .work { padding-top: 96px; }
+  .work .section-title { margin-bottom: 32px; }
+  .projects { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
+  .project {
+    text-decoration: none; display: flex; flex-wrap: wrap; align-items: center; gap: 20px 36px;
+    border-radius: 48px; padding: 36px 40px;
+    transition: transform .2s ease;
+  }
+  .project:hover { transform: translateX(10px); }
+  .t1 { background: var(--t1-bg); color: var(--t1-fg); --num: var(--t1-num); --btn-bg: var(--t1-btn-bg); --btn-fg: var(--t1-btn-fg); }
+  .t2 { background: var(--t2-bg); color: var(--t2-fg); --num: var(--t2-num); --btn-bg: var(--t2-btn-bg); --btn-fg: var(--t2-btn-fg); }
+  .t3 { background: var(--t3-bg); color: var(--t3-fg); --num: var(--t3-num); --btn-bg: var(--t3-btn-bg); --btn-fg: var(--t3-btn-fg); }
+  .num { font-size: 120px; line-height: .8; color: var(--num); }
+  .project-body { flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  .project-name { font-size: clamp(36px, 6vw, 80px); line-height: .9; overflow-wrap: break-word; }
+  .project-desc { font-size: 19px; font-weight: 800; line-height: 1.5; max-width: 30em; }
+  .project-cta { background: var(--btn-bg); color: var(--btn-fg); border-radius: 999px; padding: 16px 24px; font-weight: 900; font-size: 17px; }
+
+  /* Photography */
+  .photos { padding-top: 120px; }
+  .photos-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 32px; }
+  .photos-intro { margin: 0; max-width: 22em; font-size: 18px; font-weight: 800; line-height: 1.5; color: var(--muted); }
+  .photo-grid { display: flex; flex-wrap: wrap; gap: 18px; }
+  .photo-main { flex: 2 1 560px; min-width: 0; display: flex; flex-direction: column; }
+  .photo-side { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+  .photos-empty {
+    margin: 0; padding: 48px 40px; border-radius: 48px;
+    background: var(--chip-bg); font-weight: 900; font-size: 22px;
+  }
+
+  @media (max-width: 640px) {
+    .hero { border-radius: 0 0 40px 40px; }
+    .hero-name { margin-top: 56px; }
+    .intro { font-size: 19px; }
+    .project { padding: 28px 24px; border-radius: 36px; }
+    .num { font-size: 64px; }
+    .project-desc { font-size: 17px; }
+  }
+</style>

@@ -1,0 +1,44 @@
+---
+import { site } from '../site.config';
+const year = new Date().getFullYear();
+---
+
+<section id="contact" class="contact" aria-labelledby="contact-title">
+  <div class="contact-dot" aria-hidden="true"></div>
+  <div class="wrap contact-inner">
+    <h2 id="contact-title" class="fat contact-title">
+      Say <span class="hi">hi</span><span class="bang">!</span>
+    </h2>
+    <div class="contact-links">
+      {site.email && <a class="btn btn-terracotta" href={`mailto:${site.email}`}>Email me</a>}
+      <a class="btn btn-sage" href={site.github}>GitHub</a>
+      {site.linkedin && <a class="btn btn-mustard" href={site.linkedin}>LinkedIn</a>}
+    </div>
+    <p class="contact-foot">© {year} {site.name} · made in Minnesota</p>
+  </div>
+</section>
+
+<style>
+  .contact {
+    margin-top: 80px;
+    background: var(--contact-bg);
+    color: var(--contact-ink);
+    position: relative;
+    overflow: hidden;
+    border-radius: 64px 64px 0 0;
+  }
+  .contact-dot {
+    position: absolute; right: 8%; top: -70px;
+    width: 180px; height: 180px; border-radius: 50%;
+    background: var(--contact-dot);
+  }
+  .contact-inner { position: relative; padding-top: 110px; padding-bottom: 48px; }
+  .contact-title { margin: 0; font-size: clamp(88px, 16vw, 220px); line-height: .8; }
+  .hi { color: var(--contact-hi); }
+  .bang { color: var(--contact-bang); }
+  .contact-links { margin-top: 48px; display: flex; flex-wrap: wrap; gap: 14px; }
+  .btn-terracotta { background: #A84A2B; color: #FFF6EA; }
+  .btn-sage { background: #A8B79A; color: #2B201B; }
+  .btn-mustard { background: #E3A92B; color: #2B201B; }
+  .contact-foot { margin: 88px 0 0; font-size: 14px; font-weight: 700; color: var(--contact-foot); }
+</style>
