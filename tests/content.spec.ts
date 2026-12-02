@@ -17,14 +17,17 @@ test.describe('home page content', () => {
     await expect(work.getByRole('heading', { name: 'Latest Work' })).toBeVisible();
     const items = work.locator('.projects > li');
     await expect(items).toHaveCount(3);
-    await expect(items.nth(0).getByRole('link')).toHaveAttribute('href', 'https://run-out-xi.vercel.app');
-    await expect(items.nth(1).getByRole('link')).toHaveAttribute('href', 'https://github.com/brianvoit/SEO-Plugin');
-    await expect(items.nth(2).getByRole('link')).toHaveAttribute('href', 'https://github.com/brianvoit/match-duel');
+    // Each tile: the name opens the project's page, the button goes straight to the app.
+    await expect(items.nth(0).getByRole('link', { name: 'Daily Tables' })).toHaveAttribute('href', '/work/daily-tables/');
+    await expect(items.nth(0).locator('.project-cta')).toHaveAttribute('href', 'https://dailytables.com');
     await expect(items.nth(0)).toContainText('Web app');
     await expect(items.nth(0)).toContainText("Play today's hand");
-    await expect(items.nth(1)).toContainText('Firefox extension');
-    await expect(items.nth(1)).toContainText('View source');
+    for (const item of await items.all()) {
+      await expect(item.locator('.project-link')).toHaveAttribute('href', /^\/work\/[a-z0-9-]+\/$/);
+      await expect(item.locator('.project-cta')).toHaveAttribute('href', /^https:\/\//);
+    }
     await expect(work.getByText('Side projects, shipped.')).toBeVisible();
+    await expect(work.getByRole('link', { name: /All work/ })).toHaveAttribute('href', '/work/');
     await expect(work.getByRole('link', { name: /More on GitHub/ })).toHaveAttribute(
       'href',
       'https://github.com/brianvoit?tab=repositories',

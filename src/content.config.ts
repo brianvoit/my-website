@@ -52,4 +52,29 @@ const galleryText = defineCollection({
   }),
 });
 
-export const collections = { galleries, galleryText };
+// Work: one Markdown file per project in src/content/projects/<slug>.md, shown at /work/<slug>/.
+// The file name is the URL. The body holds the page's sections (What it is, What it does, ...).
+const projects = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/projects' }),
+  schema: z.object({
+    name: z.string(),
+    // Short label above the name, e.g. 'Web app'.
+    type: z.string(),
+    // One or two sentences: the tile on the home page, the page intro, and the search/social
+    // description (which is why it must fit in a search result).
+    summary: z.string().min(50).max(160),
+    // Position in every list, 1 first. The home page shows the first three.
+    order: z.number().int(),
+    // The buttons at the top of the page. The first is the big one, and the one on the tile.
+    // Leave it out while there's nothing to try yet (say why in `note`).
+    links: z.array(z.object({ label: z.string(), href: z.string().url() })).default([]),
+    // The code on GitHub, shown as a "View source" button after the links.
+    source: z.string().url().optional(),
+    // A short line under the buttons, e.g. 'Built for the 2026 World Cup.'
+    note: z.string().optional(),
+    // Keeps it off the live site (still shows in `npm run dev`).
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { galleries, galleryText, projects };

@@ -4,6 +4,7 @@ import '@fontsource-variable/nunito';
 import '../styles/global.css';
 import { site } from '../site.config';
 import Contact from '../components/Contact.astro';
+import Header from '../components/Header.astro';
 
 interface Props {
   /** The full title tag. Defaults to the home page title in site.config.ts. */
@@ -16,9 +17,22 @@ interface Props {
   noindex?: boolean;
   /** schema.org structured data for this page (added to the site-wide Person/WebSite data). */
   schema?: Record<string, unknown>[];
+  /** Which menu item to mark as the current section. */
+  current?: 'work' | 'photos';
+  /** Home page: the header starts see-through over the hero (mark the hero with data-hero). */
+  heroHeader?: boolean;
 }
 
-const { title = site.title, description = site.description, image, imageAlt, noindex = false, schema = [] } = Astro.props;
+const {
+  title = site.title,
+  description = site.description,
+  image,
+  imageAlt,
+  noindex = false,
+  schema = [],
+  current,
+  heroHeader = false,
+} = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image ?? '/og.png', Astro.site);
 const ogImageAlt = image ? imageAlt : `${site.name}: small, useful tools and games, made in Minnesota`;
@@ -48,6 +62,8 @@ const jsonLd = noindex ? null : { '@context': 'https://schema.org', '@graph': [p
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!-- Lets CSS fold the phone menu only when the script that opens it will run. -->
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -72,6 +88,7 @@ const jsonLd = noindex ? null : { '@context': 'https://schema.org', '@graph': [p
     <meta name="generator" content={Astro.generator} />
   </head>
   <body>
+    <Header current={current} onHero={heroHeader} />
     <slot />
     <Contact />
   </body>
