@@ -1,10 +1,10 @@
 # photo-sync
 
-Publishes albums from Apple Photos to brianvoit.com. Put an album in the **Website** folder in Photos and within about 15 minutes it's a gallery at `/photography/<album-name>/`.
+Publishes albums from Apple Photos to brianvoit.com. Put an album in the **Website** folder in Photos and it becomes a gallery at `/photography/<album-name>/` that night (or right away with `./try.sh`).
 
 ## How it works
 
-Every 15 minutes (while your Mac is on and you're logged in) the script:
+Every day at midnight (while you're logged in; if the Mac is asleep then, as soon as it wakes) the script:
 
 1. Reads the albums inside the top-level **Website** folder in Photos. Only photos whose original is a **JPG, PNG or HEIC** are published (see below).
 2. Exports any photo that's new or was edited since the last run (the edited version, as you see it in Photos).

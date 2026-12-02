@@ -19,11 +19,15 @@
     <!-- Your shell's PATH when you ran install.sh, so git, node, npm and ssh are found. -->
     <string>__PATH__</string>
   </dict>
-  <!-- Every 15 minutes while you're logged in, and once at login. -->
-  <key>StartInterval</key>
-  <integer>900</integer>
-  <key>RunAtLoad</key>
-  <true/>
+  <!-- Once a day at midnight. If the Mac is asleep then, it runs when the Mac wakes;
+       if it's shut down, that night is skipped. Run it any time with ./try.sh. -->
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>0</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
   <key>ProcessType</key>
   <string>Background</string>
   <key>StandardOutPath</key>

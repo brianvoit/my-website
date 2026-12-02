@@ -28,7 +28,7 @@ The image people see when a link to the site is shared is `public/og.png` (1200Ã
 
 ## Post a photo project
 
-Photo projects come straight from **Apple Photos**: put an album in the **Website** folder and within about 15 minutes it's a gallery at `/photography/<album-name>/`. Its photos are served from Cloudflare R2 at `photos.brianvoit.com`, not from this repo.
+Photo projects come straight from **Apple Photos**: put an album in the **Website** folder and it becomes a gallery at `/photography/<album-name>/` that night (the sync runs at midnight, or right away with `photo-sync/try.sh`). Its photos are served from Cloudflare R2 at `photos.brianvoit.com`, not from this repo.
 
 A script on your Mac ([`photo-sync/`](photo-sync/README.md)) does the work: it exports new or edited photos, turns them into WebP copies (resized, camera and GPS data removed), uploads them, and pushes a small `photos.json` per album to `main`. Vercel then rebuilds. Setup, the full list of what maps from Photos, and troubleshooting are in [`photo-sync/README.md`](photo-sync/README.md).
 

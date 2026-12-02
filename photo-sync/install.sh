@@ -1,6 +1,6 @@
 #!/bin/zsh
-# Start (or restart) the every-15-minutes sync.   ./install.sh
-# Stop it.                                         ./install.sh --remove
+# Start (or restart) the nightly sync (every day at midnight).   ./install.sh
+# Stop it.                                                        ./install.sh --remove
 set -euo pipefail
 
 here="${0:A:h}"
@@ -27,7 +27,8 @@ launchctl bootstrap "$domain" "$plist"
 real="$(realpath "$python")"
 app="${real:h:h}/Resources/Python.app"
 cat <<MSG
-Running every 15 minutes. Log: $log
+Runs every day at midnight (when the Mac wakes, if it was asleep). Log: $log
+To publish right away, run ./try.sh
 
 One-time step: give this Python Full Disk Access so it can read your Photos library.
 System Settings > Privacy & Security > Full Disk Access > + , press Cmd-Shift-G and paste:
