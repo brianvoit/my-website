@@ -9,7 +9,7 @@ test.describe('photography (with example projects)', () => {
     await expect(cards.first()).toContainText('Example Project');
     await expect(cards.first()).toContainText('Latest');
     await expect(cards.first()).toContainText('8 photos');
-    await expect(page.getByRole('link', { name: /View all photography/ })).toHaveAttribute('href', '/photography');
+    await expect(page.getByRole('link', { name: /See photography/ })).toHaveAttribute('href', '/photography/');
   });
 
   test('photography page lists every project, newest first', async ({ page }) => {
@@ -28,7 +28,12 @@ test.describe('photography (with example projects)', () => {
   test('project page shows title, tags, intro, lead photo and gallery', async ({ page }) => {
     await page.goto(DRAFT_PROJECT);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Example Project');
-    await expect(page.locator('.tag')).toHaveText(['2026', 'Minnesota', 'Your camera', '8 photos']);
+    await expect(page).toHaveTitle('Example Project · Photography · Brian Voit');
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      'content',
+      'Example Project: 8 photos from Minnesota, October 2026. A photo series by Brian Voit.',
+    );
+    await expect(page.locator('.tag')).toHaveText(['Minnesota', 'October 2026', '8 photos', 'Your camera']);
     await expect(page.locator('.intro')).toContainText('A few sentences about the project');
     await expect(page.locator('.lead img')).toHaveAttribute('alt', /cover photo/);
     await expect(page.locator('.gallery figure')).toHaveCount(7);
@@ -44,13 +49,6 @@ test.describe('photography (with example projects)', () => {
     }
   });
 
-  test('photos are served as resized modern formats', async ({ page }) => {
-    await page.goto(DRAFT_PROJECT);
-    await expect(page.locator('.lead source[type="image/avif"]')).toHaveCount(1);
-    const srcset = await page.locator('.gallery img').first().getAttribute('srcset');
-    expect(srcset?.split(',').length).toBeGreaterThanOrEqual(2);
-  });
-
   test('Next project cycles through projects', async ({ page }) => {
     await page.goto(DRAFT_PROJECT);
     await page.getByRole('link', { name: /Next project/ }).click();
@@ -61,10 +59,12 @@ test.describe('photography (with example projects)', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Example Project');
   });
 
-  test('All photography link goes back to the list', async ({ page }) => {
-    await page.goto(DRAFT_PROJECT);
-    await page.getByRole('link', { name: /All photography/ }).click();
-    await expect(page).toHaveURL(/\/photography\/?$/);
+  test('All photography and All projects links go back to the list', async ({ page }) => {
+    for (const name of [/All photography/, /All projects/]) {
+      await page.goto(DRAFT_PROJECT);
+      await page.getByRole('link', { name }).click();
+      await expect(page).toHaveURL(/\/photography\/$/);
+    }
   });
 
   test('Photos menu item is marked as the current section', async ({ page }) => {

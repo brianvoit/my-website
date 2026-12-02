@@ -1,6 +1,7 @@
 ---
 # Example project. "draft: true" keeps it off the live site; it only shows in `npm run dev`.
-# Copy this folder to start a real project, then delete the examples.
+# Copy this folder to start a real project. Keep the examples: the tests use them, and
+# 01.jpg has fake camera/GPS metadata written into it to check the site strips it.
 title: Example Project
 date: 2026-10-12
 location: Minnesota

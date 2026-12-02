@@ -14,9 +14,20 @@ test.describe('pages load', () => {
   test('unknown URLs show the 404 page', async ({ page }) => {
     const res = await page.goto('/this-page-does-not-exist');
     expect(res?.status()).toBe(404);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nothing here.');
+    await expect(page).toHaveTitle('Page Not Found · Brian Voit');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Misdeal.');
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /See the latest work/ })).toHaveAttribute('href', '/#work');
     await page.getByRole('link', { name: /Back home/ }).click();
     await expect(page).toHaveURL(/\/$/);
+  });
+
+  test('each page has its own title tag', async ({ page }) => {
+    await page.goto('/');
+    await expect(page).toHaveTitle('Brian Voit · Small, Useful Tools & Games from Minnesota');
+    await page.goto('/photography/');
+    await expect(page).toHaveTitle('Photography by Brian Voit · Minnesota');
   });
 });
 
@@ -49,9 +60,17 @@ test.describe('search engines', () => {
 
   test('pages have a favicon and social preview tags', async ({ page, request }) => {
     await page.goto('/');
-    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Brian Voit');
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /^Brian Voit · /);
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://www.brianvoit.com/');
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
     const icon = await page.locator('link[rel="icon"]').getAttribute('href');
     expect((await request.get(icon!)).ok()).toBeTruthy();
+
+    // The share image is set as www.brianvoit.com/og.png; check the file is in the build.
+    const og = await page.locator('meta[property="og:image"]').getAttribute('content');
+    expect(og).toBe('https://www.brianvoit.com/og.png');
+    const image = await request.get(new URL(og!).pathname);
+    expect(image.ok()).toBeTruthy();
+    expect(image.headers()['content-type']).toContain('image/png');
   });
 });

@@ -1,9 +1,11 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import { Image, Picture } from 'astro:assets';
+import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Header from '../../components/Header.astro';
+import { site } from '../../site.config';
+import { PHOTO, WIDTHS, fullSize, shareImage } from '../../lib/images';
 import { getPhotoProjects, photoCount, projectHref, type PhotoProject } from '../../lib/photography';
 
 export const getStaticPaths = (async () => {
@@ -20,31 +22,78 @@ interface Props {
 }
 
 const { project, next } = Astro.props;
-const { title, date, location, camera, cover, coverAlt, photos } = project.data;
+const { title, description, date, location, camera, cover, coverAlt, photos } = project.data;
 const { Content } = await render(project);
-const tags = [String(date.getFullYear()), location, camera].filter(Boolean);
+const when = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const count = photoCount(project);
+const tags = [location, when].filter(Boolean) as string[];
+const metaDescription =
+  description ??
+  `${title}: ${count} photos${location ? ` from ${location}` : ''}, ${when}. A photo series by ${site.name}.`;
+
+const pageUrl = `${site.url}${projectHref(project)}`;
+const absolute = (src: string) => new URL(src, site.url).href;
+
+// Large WebP copies for "open full size" and for search engines; the originals are never served.
+const coverFull = await fullSize(cover);
+const photosFull = await Promise.all(photos.map((p) => fullSize(p.src)));
+const share = await shareImage(cover);
+const schema = [
+  {
+    '@type': 'ImageGallery',
+    '@id': `${pageUrl}#gallery`,
+    url: pageUrl,
+    name: title,
+    description: metaDescription,
+    datePublished: date.toISOString().slice(0, 10),
+    ...(location && { contentLocation: { '@type': 'Place', name: location } }),
+    author: { '@id': `${site.url}/#person` },
+    isPartOf: { '@id': `${site.url}/#website` },
+    image: [
+      { img: coverFull, alt: coverAlt, caption: undefined },
+      ...photos.map((p, i) => ({ img: photosFull[i], alt: p.alt, caption: p.caption })),
+    ].map(({ img, alt, caption }) => ({
+      '@type': 'ImageObject',
+      contentUrl: absolute(img.src),
+      encodingFormat: 'image/webp',
+      description: alt,
+      ...(caption && { caption }),
+      width: img.attributes.width,
+      height: img.attributes.height,
+    })),
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${site.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Photography', item: `${site.url}/photography/` },
+      { '@type': 'ListItem', position: 3, name: title, item: pageUrl },
+    ],
+  },
+];
 ---
 
-<Base title={title} description={project.body?.trim().split('\n')[0] || `${title}, a photo project by Brian Voit.`} image={cover.src}>
-  <div class="wrap">
-    <Header current="photos" />
+<Base schema={schema} title={`${title} · Photography · ${site.name}`} description={metaDescription} image={share.src} imageAlt={coverAlt}>
+  <div class="wrap"><Header current="photos" /></div>
+  <main class="wrap">
 
     <section class="head" aria-labelledby="title">
-      <a class="back" href="/photography"><span aria-hidden="true">←</span> All photography</a>
-      <h1 id="title" class="fat title">{title}</h1>
+      <a class="back" href="/photography/"><span aria-hidden="true">←</span> All photography</a>
+      <h1 id="title" class="fat page-title">{title}</h1>
       <div class="tags">
         {tags.map((t) => <span class="tag">{t}</span>)}
-        <span class="tag tag-sage">{photoCount(project)} photos</span>
+        <span class="tag tag-sage">{count} photos</span>
+        {camera && <span class="tag">{camera}</span>}
       </div>
       <div class="intro"><Content /></div>
     </section>
 
     <figure class="lead">
-      <Picture
+      <Image
         src={cover}
         alt={coverAlt}
-        formats={['avif', 'webp']}
-        widths={[800, 1400, 2000]}
+        {...PHOTO}
+        widths={WIDTHS.lead}
         sizes="(min-width: 1240px) 1192px, 100vw"
         loading="eager"
         fetchpriority="high"
@@ -53,14 +102,16 @@ const tags = [String(date.getFullYear()), location, camera].filter(Boolean);
 
     {
       photos.length > 0 && (
-        <section class="gallery" aria-label="Photos">
-          {photos.map((photo) => (
+        <section class="gallery" aria-labelledby="gallery-title">
+          <h2 id="gallery-title" class="visually-hidden">Photos</h2>
+          {photos.map((photo, i) => (
             <figure class="shot">
-              <a href={photo.src.src} aria-label={`Open full size: ${photo.alt}`}>
+              <a href={photosFull[i].src} aria-label={`Open full size: ${photo.alt}`}>
                 <Image
                   src={photo.src}
                   alt={photo.alt}
-                  widths={[400, 800, 1200]}
+                  {...PHOTO}
+                  widths={WIDTHS.gallery}
                   sizes="(min-width: 1100px) 33vw, (min-width: 700px) 50vw, 100vw"
                   loading="lazy"
                 />
@@ -83,7 +134,11 @@ const tags = [String(date.getFullYear()), location, camera].filter(Boolean);
         </a>
       )
     }
-  </div>
+
+    <div class="all-row">
+      <a class="btn btn-more" href="/photography/"><span class="btn-icon" aria-hidden="true">←</span> All projects</a>
+    </div>
+  </main>
 </Base>
 
 <style>
@@ -92,7 +147,7 @@ const tags = [String(date.getFullYear()), location, camera].filter(Boolean);
     position: relative; z-index: 1;
     text-decoration: none; display: inline-flex; gap: 10px; font-weight: 900; font-size: 16px; padding: 12px 0;
   }
-  .title { margin: 28px 0 0; font-size: clamp(56px, 12vw, 168px); line-height: .82; letter-spacing: -0.01em; overflow-wrap: break-word; }
+  .page-title { margin-top: 28px; }
   .tags { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 10px; }
   .tag { background: var(--chip-bg); color: var(--chip-fg); border-radius: 999px; padding: 12px 18px; font-weight: 900; font-size: 15px; }
   .tag-sage { background: var(--sage); color: var(--cream); }
@@ -123,6 +178,8 @@ const tags = [String(date.getFullYear()), location, camera].filter(Boolean);
     width: 84px; height: 84px; border-radius: 50%; background: #FBF4E8; color: #2B201B;
     display: inline-flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 900;
   }
+
+  .all-row { margin-top: 48px; display: flex; justify-content: center; }
 
   @media (max-width: 640px) {
     .lead :global(img) { border-radius: 32px; }

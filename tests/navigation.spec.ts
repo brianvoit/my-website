@@ -9,7 +9,7 @@ for (const { path, name } of PROD_PAGES) {
     test('has every menu link, all visible', async ({ page }) => {
       const nav = page.getByRole('navigation', { name: 'Main' });
       await expect(nav.getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/#work');
-      await expect(nav.getByRole('link', { name: 'Photos' })).toHaveAttribute('href', '/photography');
+      await expect(nav.getByRole('link', { name: 'Photos' })).toHaveAttribute('href', '/photography/');
       await expect(nav.getByRole('link', { name: 'Hire me' })).toHaveAttribute('href', '#contact');
       for (const link of await nav.getByRole('link').all()) {
         await expect(link).toBeInViewport();

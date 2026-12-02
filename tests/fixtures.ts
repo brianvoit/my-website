@@ -46,6 +46,8 @@ export { expect };
 /** Load every lazy image by scrolling through the page, then return to the top. */
 export async function loadAllImages(page: Page) {
   await page.evaluate(async () => {
+    // Safari sometimes skips a lazy image during a fast scroll, so ask for every image directly too.
+    for (const img of document.images) img.loading = 'eager';
     for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight / 2) {
       window.scrollTo(0, y);
       await new Promise((r) => setTimeout(r, 30));

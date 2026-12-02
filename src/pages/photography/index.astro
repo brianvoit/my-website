@@ -3,30 +3,52 @@ import Base from '../../layouts/Base.astro';
 import Header from '../../components/Header.astro';
 import PhotoCard from '../../components/PhotoCard.astro';
 import { site } from '../../site.config';
-import { getPhotoProjects } from '../../lib/photography';
+import { getPhotoProjects, projectHref } from '../../lib/photography';
 
 const projects = await getPhotoProjects();
+const pageUrl = `${site.url}/photography/`;
+const schema = [
+  {
+    '@type': 'CollectionPage',
+    url: pageUrl,
+    name: `Photography by ${site.name}`,
+    isPartOf: { '@id': `${site.url}/#website` },
+    author: { '@id': `${site.url}/#person` },
+    hasPart: projects.map((p) => ({ '@type': 'ImageGallery', name: p.data.title, url: `${site.url}${projectHref(p)}` })),
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${site.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Photography', item: pageUrl },
+    ],
+  },
+];
 ---
 
-<Base title="Photography" description={site.photographyIntro || `Photography projects by ${site.name}. Open any project to see its full gallery.`}>
-  <div class="wrap">
-    <Header current="photos" />
+<Base
+  schema={schema}
+  title={`Photography by ${site.name} · Minnesota`}
+  description={`Photo projects by ${site.name}, shot in Minnesota and beyond. Each project is a short, focused series. Open any one to see the full gallery.`}
+>
+  <div class="wrap"><Header current="photos" /></div>
+  <main class="wrap">
     <section class="head" aria-labelledby="title">
-      <h1 id="title" class="fat section-title">Photo<span class="accent">graphy</span></h1>
-      {site.photographyIntro && <p class="intro">{site.photographyIntro}</p>}
+      <h1 id="title" class="fat page-title">Photo<span class="accent">graphy</span></h1>
+      <p class="intro">Short, focused series, each built around one place or one idea.</p>
     </section>
     {
       projects.length > 0 ? (
         <div class="grid">
           {projects.map((p) => (
-            <PhotoCard project={p} sizes="(min-width: 1100px) 33vw, (min-width: 700px) 50vw, 100vw" />
+            <PhotoCard project={p} headingLevel={2} sizes="(min-width: 1100px) 33vw, (min-width: 700px) 50vw, 100vw" />
           ))}
         </div>
       ) : (
-        <p class="empty">The first photo project is on its way.</p>
+        <p class="empty">The first project is still being edited. Check back soon.</p>
       )
     }
-  </div>
+  </main>
 </Base>
 
 <style>

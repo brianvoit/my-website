@@ -3,21 +3,28 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 ---
 
-<Base title="Not found">
-  <div class="wrap">
-    <Header />
-    <section class="lost">
-      <p class="code fat" aria-hidden="true">404</p>
-      <h1 class="fat">Nothing here.</h1>
-      <p>That page doesn’t exist, or it moved.</p>
-      <a class="btn btn-more" href="/">Back home <span class="btn-icon" aria-hidden="true">→</span></a>
+<Base title="Page Not Found · Brian Voit" description="That page doesn’t exist. It may have moved, or the link was bad." noindex>
+  <div class="wrap"><Header /></div>
+  <main class="wrap">
+    <section class="lost" aria-labelledby="title">
+      <p class="code">Error 404</p>
+      <h1 id="title" class="fat page-title">Misdeal.</h1>
+      <p>That page doesn’t exist. It may have moved, or the link was bad.</p>
+      <div class="ctas">
+        <a class="btn btn-more" href="/">Back home <span class="btn-icon" aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="/#work">See the latest work <span class="btn-icon" aria-hidden="true">→</span></a>
+      </div>
     </section>
-  </div>
+  </main>
 </Base>
 
 <style>
   .lost { padding: 72px 0 24px; }
-  .code { margin: 0; font-size: clamp(120px, 26vw, 320px); line-height: .8; color: var(--accent); }
-  h1 { margin: 24px 0 0; font-size: clamp(44px, 8vw, 96px); line-height: .9; }
+  .code {
+    display: inline-block; margin: 0; padding: 10px 16px; border-radius: 999px;
+    background: #E3A92B; color: #2B201B; font-size: 14px; letter-spacing: .12em; text-transform: uppercase;
+  }
+  .page-title { margin-top: 28px; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 14px; }
   p { font-size: 20px; font-weight: 800; color: var(--muted); }
 </style>

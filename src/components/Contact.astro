@@ -3,12 +3,13 @@ import { site } from '../site.config';
 const year = new Date().getFullYear();
 ---
 
-<section id="contact" class="contact" aria-labelledby="contact-title">
+<footer id="contact" class="contact" aria-labelledby="contact-title">
   <div class="contact-dot" aria-hidden="true"></div>
   <div class="wrap contact-inner">
-    <h2 id="contact-title" class="fat contact-title">
+    <h2 id="contact-title" class="fat section-title contact-title">
       Say <span class="hi">hi</span><span class="bang">!</span>
     </h2>
+    {site.contactIntro && <p class="contact-intro">{site.contactIntro}</p>}
     <div class="contact-links">
       {site.email && <a class="btn btn-terracotta" href={`mailto:${site.email}`}>Email me</a>}
       <a class="btn btn-sage" href={site.github}>GitHub</a>
@@ -16,7 +17,7 @@ const year = new Date().getFullYear();
     </div>
     <p class="contact-foot">© {year} {site.name} · made in Minnesota</p>
   </div>
-</section>
+</footer>
 
 <style>
   .contact {
@@ -33,9 +34,11 @@ const year = new Date().getFullYear();
     background: var(--contact-dot);
   }
   .contact-inner { position: relative; padding-top: 110px; padding-bottom: 48px; }
-  .contact-title { margin: 0; font-size: clamp(88px, 16vw, 220px); line-height: .8; }
+
   .hi { color: var(--contact-hi); }
   .bang { color: var(--contact-bang); }
+  .contact-intro { margin: clamp(32px, 4vw, 56px) 0 0; max-width: 28em; font-size: 22px; font-weight: 800; line-height: 1.45; }
+  .contact-intro + .contact-links { margin-top: 32px; }
   .contact-links { margin-top: 48px; display: flex; flex-wrap: wrap; gap: 14px; }
   .btn-terracotta { background: #A84A2B; color: #FFF6EA; }
   .btn-sage { background: #A8B79A; color: #2B201B; }

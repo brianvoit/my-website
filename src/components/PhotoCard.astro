@@ -1,5 +1,6 @@
 ---
-import { Picture } from 'astro:assets';
+import { Image } from 'astro:assets';
+import { PHOTO, WIDTHS } from '../lib/images';
 import { photoCount, projectHref, type PhotoProject } from '../lib/photography';
 
 interface Props {
@@ -7,27 +8,30 @@ interface Props {
   size?: 'large' | 'small';
   badge?: string;
   sizes?: string;
+  /** Heading level for the card title: one below the heading of the section it sits in. */
+  headingLevel: 2 | 3 | 4;
 }
 
-const { project, size = 'small', badge, sizes = '(min-width: 900px) 33vw, 100vw' } = Astro.props;
+const { project, size = 'small', badge, sizes = '(min-width: 900px) 33vw, 100vw', headingLevel } = Astro.props;
+const Heading = `h${headingLevel}` as const;
 const { title, date, cover, coverAlt } = project.data;
 const year = date.getFullYear();
 ---
 
 <a class:list={['photo-card', size]} href={projectHref(project)}>
   <span class="cover">
-    <Picture
+    <Image
       src={cover}
       alt={coverAlt}
-      formats={['avif', 'webp']}
-      widths={size === 'large' ? [640, 960, 1400] : [480, 800]}
+      {...PHOTO}
+      widths={size === 'large' ? WIDTHS.cardLarge : WIDTHS.card}
       sizes={sizes}
       loading="lazy"
     />
     {badge && <span class="badge">{badge}</span>}
   </span>
   <span class="meta">
-    <span class="title fat">{title}</span>
+    <Heading class="title fat">{title}</Heading>
     <span class="sub">{year}{size === 'large' && ` · ${photoCount(project)} photos`}</span>
   </span>
 </a>
@@ -52,7 +56,7 @@ const year = date.getFullYear();
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
     gap: 4px 16px; padding: 0 10px;
   }
-  .title { font-size: 30px; line-height: 1; overflow-wrap: break-word; }
+  .title { margin: 0; font-size: 30px; line-height: 1; overflow-wrap: break-word; }
   .large .title { font-size: clamp(32px, 4vw, 44px); }
   .sub { font-weight: 800; font-size: 15px; color: var(--muted); }
 </style>
