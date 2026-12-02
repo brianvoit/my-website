@@ -1,0 +1,5 @@
+# Just what the tests need (they run on Linux in GitHub Actions, without Photos or R2).
+pillow>=11
+pillow-heif>=0.18
+python-dotenv>=1.0
+pytest>=8

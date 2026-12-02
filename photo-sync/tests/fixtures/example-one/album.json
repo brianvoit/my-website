@@ -1,0 +1,14 @@
+{
+  "title": "Example Project",
+  "date": "2026-10-12",
+  "photos": [
+    { "file": "cover.jpg", "alt": "Describe the cover photo for people using screen readers" },
+    { "file": "01.jpg", "alt": "Describe photo one", "caption": "An optional caption" },
+    { "file": "02.jpg", "alt": "Describe photo two" },
+    { "file": "03.jpg", "alt": "Describe photo three" },
+    { "file": "04.jpg", "alt": "Describe photo four", "caption": "Another optional caption" },
+    { "file": "05.jpg", "alt": "Describe photo five" },
+    { "file": "06.jpg", "alt": "Describe photo six" },
+    { "file": "07.jpg", "alt": "Describe photo seven" }
+  ]
+}

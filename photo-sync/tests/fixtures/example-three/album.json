@@ -1,0 +1,10 @@
+{
+  "title": "Third Example",
+  "date": "2026-05-20",
+  "photos": [
+    { "file": "cover.jpg", "alt": "Describe the cover photo" },
+    { "file": "01.jpg", "alt": "Describe photo one" },
+    { "file": "02.jpg", "alt": "Describe photo two" },
+    { "file": "03.jpg", "alt": "Describe photo three" }
+  ]
+}

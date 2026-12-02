@@ -1,11 +1,10 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Header from '../../components/Header.astro';
+import Photo from '../../components/Photo.astro';
 import { site } from '../../site.config';
-import { PHOTO, WIDTHS, fullSize, shareImage } from '../../lib/images';
 import { getPhotoProjects, photoCount, projectHref, type PhotoProject } from '../../lib/photography';
 
 export const getStaticPaths = (async () => {
@@ -22,8 +21,10 @@ interface Props {
 }
 
 const { project, next } = Astro.props;
-const { title, description, date, location, camera, cover, coverAlt, photos } = project.data;
-const { Content } = await render(project);
+const { title, description, date, location, camera, cover, share } = project;
+// The cover leads the page; the rest of the album fills the gallery below it.
+const photos = project.photos.slice(1);
+const Content = project.text ? (await render(project.text)).Content : undefined;
 const when = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const count = photoCount(project);
 const tags = [location, when].filter(Boolean) as string[];
@@ -34,10 +35,6 @@ const metaDescription =
 const pageUrl = `${site.url}${projectHref(project)}`;
 const absolute = (src: string) => new URL(src, site.url).href;
 
-// Large WebP copies for "open full size" and for search engines; the originals are never served.
-const coverFull = await fullSize(cover);
-const photosFull = await Promise.all(photos.map((p) => fullSize(p.src)));
-const share = await shareImage(cover);
 const schema = [
   {
     '@type': 'ImageGallery',
@@ -49,17 +46,15 @@ const schema = [
     ...(location && { contentLocation: { '@type': 'Place', name: location } }),
     author: { '@id': `${site.url}/#person` },
     isPartOf: { '@id': `${site.url}/#website` },
-    image: [
-      { img: coverFull, alt: coverAlt, caption: undefined },
-      ...photos.map((p, i) => ({ img: photosFull[i], alt: p.alt, caption: p.caption })),
-    ].map(({ img, alt, caption }) => ({
+    // Large WebP copies for search engines; the original photos are never published.
+    image: project.photos.map((p) => ({
       '@type': 'ImageObject',
-      contentUrl: absolute(img.src),
+      contentUrl: absolute(p.full.src),
       encodingFormat: 'image/webp',
-      description: alt,
-      ...(caption && { caption }),
-      width: img.attributes.width,
-      height: img.attributes.height,
+      description: p.alt,
+      ...(p.caption && { caption: p.caption }),
+      width: p.full.width,
+      height: p.full.height,
     })),
   },
   {
@@ -73,7 +68,7 @@ const schema = [
 ];
 ---
 
-<Base schema={schema} title={`${title} · Photography · ${site.name}`} description={metaDescription} image={share.src} imageAlt={coverAlt}>
+<Base schema={schema} title={`${title} · Photography · ${site.name}`} description={metaDescription} image={share.src} imageAlt={cover.alt}>
   <div class="wrap"><Header current="photos" /></div>
   <main class="wrap">
 
@@ -85,36 +80,21 @@ const schema = [
         <span class="tag tag-sage">{count} photos</span>
         {camera && <span class="tag">{camera}</span>}
       </div>
-      <div class="intro"><Content /></div>
+      {Content && <div class="intro"><Content /></div>}
     </section>
 
     <figure class="lead">
-      <Image
-        src={cover}
-        alt={coverAlt}
-        {...PHOTO}
-        widths={WIDTHS.lead}
-        sizes="(min-width: 1240px) 1192px, 100vw"
-        loading="eager"
-        fetchpriority="high"
-      />
+      <Photo photo={cover} sizes="(min-width: 1240px) 1192px, 100vw" loading="eager" fetchpriority="high" />
     </figure>
 
     {
       photos.length > 0 && (
         <section class="gallery" aria-labelledby="gallery-title">
           <h2 id="gallery-title" class="visually-hidden">Photos</h2>
-          {photos.map((photo, i) => (
+          {photos.map((photo) => (
             <figure class="shot">
-              <a href={photosFull[i].src} aria-label={`Open full size: ${photo.alt}`}>
-                <Image
-                  src={photo.src}
-                  alt={photo.alt}
-                  {...PHOTO}
-                  widths={WIDTHS.gallery}
-                  sizes="(min-width: 1100px) 33vw, (min-width: 700px) 50vw, 100vw"
-                  loading="lazy"
-                />
+              <a href={photo.full.src} aria-label={`Open full size: ${photo.alt}`}>
+                <Photo photo={photo} sizes="(min-width: 1100px) 33vw, (min-width: 700px) 50vw, 100vw" />
               </a>
               {photo.caption && <figcaption>{photo.caption}</figcaption>}
             </figure>
@@ -128,7 +108,7 @@ const schema = [
         <a class="next" href={projectHref(next)}>
           <span class="next-text">
             <span class="next-label">Next project</span>
-            <span class="fat next-title">{next.data.title}</span>
+            <span class="fat next-title">{next.title}</span>
           </span>
           <span class="next-arrow" aria-hidden="true">→</span>
         </a>

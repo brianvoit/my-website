@@ -14,7 +14,7 @@ const schema = [
     name: `Photography by ${site.name}`,
     isPartOf: { '@id': `${site.url}/#website` },
     author: { '@id': `${site.url}/#person` },
-    hasPart: projects.map((p) => ({ '@type': 'ImageGallery', name: p.data.title, url: `${site.url}${projectHref(p)}` })),
+    hasPart: projects.map((p) => ({ '@type': 'ImageGallery', name: p.title, url: `${site.url}${projectHref(p)}` })),
   },
   {
     '@type': 'BreadcrumbList',

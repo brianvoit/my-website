@@ -1,6 +1,5 @@
 ---
-import { Image } from 'astro:assets';
-import { PHOTO, WIDTHS } from '../lib/images';
+import Photo from './Photo.astro';
 import { photoCount, projectHref, type PhotoProject } from '../lib/photography';
 
 interface Props {
@@ -14,20 +13,13 @@ interface Props {
 
 const { project, size = 'small', badge, sizes = '(min-width: 900px) 33vw, 100vw', headingLevel } = Astro.props;
 const Heading = `h${headingLevel}` as const;
-const { title, date, cover, coverAlt } = project.data;
-const year = date.getFullYear();
+const { title, date, cover } = project;
+const year = date.getUTCFullYear();
 ---
 
 <a class:list={['photo-card', size]} href={projectHref(project)}>
   <span class="cover">
-    <Image
-      src={cover}
-      alt={coverAlt}
-      {...PHOTO}
-      widths={size === 'large' ? WIDTHS.cardLarge : WIDTHS.card}
-      sizes={sizes}
-      loading="lazy"
-    />
+    <Photo photo={cover} sizes={sizes} />
     {badge && <span class="badge">{badge}</span>}
   </span>
   <span class="meta">

@@ -1,11 +1,13 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { APIRequestContext, Page } from '@playwright/test';
 import { test, expect, DRAFTS_URL, DRAFT_PROJECT } from './fixtures';
 
 // Photos must reach visitors as lean WebP files: resized, compressed, and with the
-// camera's metadata (including GPS location) removed. example-one/01.jpg has fake
-// camera and GPS data written into it so these tests can prove it gets stripped.
+// camera's metadata (including GPS location) removed. photo-sync makes these files
+// before upload (and checks them itself); these tests check what pages actually serve.
+// The example galleries are processed the same way from photo-sync/tests/fixtures,
+// where example-one/01.jpg has fake camera and GPS data written into it.
 
 const PAGES = ['/', '/photography/', `${DRAFTS_URL}/`, `${DRAFTS_URL}/photography/`, DRAFT_PROJECT];
 
@@ -25,7 +27,7 @@ function photoUrls(page: Page) {
       addSrcset(img.getAttribute('srcset'));
     }
     for (const source of document.querySelectorAll('source')) addSrcset(source.getAttribute('srcset'));
-    for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href*="/_astro/"]')) add(a.getAttribute('href'));
+    for (const a of document.querySelectorAll<HTMLAnchorElement>('.gallery a[href]')) add(a.getAttribute('href'));
     return [...urls];
   });
 }
@@ -111,18 +113,36 @@ test('link previews use a small 1200×630 JPEG made from the cover, not the orig
 });
 
 test('the build never publishes original photo files', () => {
+  // The live build carries no photos at all: they are served from photos.brianvoit.com.
+  expect(existsSync(join('dist', 'photo-fixtures')), 'example photos are left out of the live build').toBe(false);
   for (const dir of ['dist', 'dist-drafts']) {
-    const assets = join(dir, '_astro');
-    const html = readdirSync(dir, { recursive: true })
-      .filter((f) => String(f).endsWith('.html'))
-      .map((f) => readFileSync(join(dir, String(f)), 'utf8'))
+    const files = readdirSync(dir, { recursive: true }).map(String);
+    const html = files
+      .filter((f) => f.endsWith('.html'))
+      .map((f) => readFileSync(join(dir, f), 'utf8'))
       .join('\n');
-    const nonWebp = readdirSync(assets).filter((f) => /\.(jpe?g|png|gif|tiff?|heic|avif)$/i.test(f));
+    const nonWebp = files.filter((f) => /\.(jpe?g|png|gif|tiff?|heic|avif)$/i.test(f) && f !== 'og.png');
     for (const file of nonWebp) {
-      // The only non-WebP images allowed are link-preview JPEGs, used in og:image and nowhere else.
-      const uses = html.split(file).length - 1;
-      const asPreview = html.split(`og:image" content="https://www.brianvoit.com/_astro/${file}"`).length - 1;
-      expect(uses, `${dir}/_astro/${file} is used somewhere other than a link preview`).toBe(asPreview);
+      // The only non-WebP photos allowed are link-preview JPEGs, used in og:image and nowhere else.
+      const name = file.split('/').pop()!;
+      const uses = html.split(name).length - 1;
+      const asPreview = html.split(`og:image" content="https://www.brianvoit.com/${file}"`).length - 1;
+      expect(uses, `${dir}/${file} is used somewhere other than a link preview`).toBe(asPreview);
     }
+  }
+});
+
+test('gallery files only point at processed WebP copies (and a JPEG link preview)', () => {
+  const root = 'src/content/photography';
+  for (const slug of readdirSync(root)) {
+    const file = join(root, slug, 'photos.json');
+    if (!existsSync(file)) continue;
+    const gallery = JSON.parse(readFileSync(file, 'utf8'));
+    for (const photo of gallery.photos) {
+      for (const { src } of [...photo.srcset, photo.full]) expect(src, `${slug}: ${src}`).toMatch(/\.webp$/);
+      expect(photo.full.width, `${slug}: full size is at most 2400px wide`).toBeLessThanOrEqual(2400);
+    }
+    expect(gallery.share.src).toMatch(/\.jpg$/);
+    expect([gallery.share.width, gallery.share.height]).toEqual([1200, 630]);
   }
 });
