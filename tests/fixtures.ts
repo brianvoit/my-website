@@ -28,7 +28,8 @@ export const test = base.extend<{ pageErrors: string[] }>({
       page.on('pageerror', (err) => errors.push(`exception: ${err.message}`));
       page.on('response', (res) => {
         const url = new URL(res.url());
-        const isOwn = url.hostname === 'localhost';
+        // The site's own files, and its photos (served from R2 at photos.brianvoit.com).
+        const isOwn = url.hostname === 'localhost' || url.hostname === 'photos.brianvoit.com';
         // The 404 page itself is expected to return 404.
         if (isOwn && res.status() >= 400 && res.request().resourceType() !== 'document') {
           errors.push(`${res.status()} ${res.url()}`);

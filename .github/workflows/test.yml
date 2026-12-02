@@ -6,6 +6,20 @@ on:
   pull_request:
 
 jobs:
+  photo-sync:
+    # The Apple Photos sync script: photo processing, metadata stripping and sync logic.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: photo-sync/requirements-ci.txt
+      - run: pip install -r photo-sync/requirements-ci.txt
+      - run: python -m pytest -q photo-sync/tests
+
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 20

@@ -1,0 +1,26 @@
+---
+import { fallbackSrc, srcset } from '../lib/images';
+import type { Photo } from '../lib/photography';
+
+interface Props {
+  photo: Photo;
+  /** Which width the image takes up on screen, so the browser downloads the right copy. */
+  sizes: string;
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'low' | 'auto';
+}
+
+const { photo, sizes, loading = 'lazy', fetchpriority } = Astro.props;
+---
+
+<img
+  src={fallbackSrc(photo)}
+  srcset={srcset(photo)}
+  sizes={sizes}
+  width={photo.width}
+  height={photo.height}
+  alt={photo.alt}
+  loading={loading}
+  decoding="async"
+  fetchpriority={fetchpriority}
+/>

@@ -8,3 +8,7 @@ dist
 dist-drafts
 test-results
 playwright-report
+photo-sync/.venv
+photo-sync/.env
+__pycache__
+.pytest_cache

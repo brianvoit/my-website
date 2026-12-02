@@ -1,0 +1,144 @@
+{
+  "title": "Third Example",
+  "album": null,
+  "date": "2026-05-20",
+  "location": null,
+  "camera": null,
+  "hidden": false,
+  "share": {
+    "src": "/photo-fixtures/p/43aef14d37f26fa8-share.jpg",
+    "width": 1200,
+    "height": 630,
+    "from": "fixture:43aef14d37f26fa8"
+  },
+  "photos": [
+    {
+      "id": "example-three-cover",
+      "fingerprint": "fixture:43aef14d37f26fa8",
+      "alt": "Describe the cover photo",
+      "caption": null,
+      "width": 1800,
+      "height": 1200,
+      "srcset": [
+        {
+          "src": "/photo-fixtures/p/43aef14d37f26fa8-400.webp",
+          "width": 400
+        },
+        {
+          "src": "/photo-fixtures/p/43aef14d37f26fa8-800.webp",
+          "width": 800
+        },
+        {
+          "src": "/photo-fixtures/p/43aef14d37f26fa8-1200.webp",
+          "width": 1200
+        },
+        {
+          "src": "/photo-fixtures/p/43aef14d37f26fa8-1600.webp",
+          "width": 1600
+        },
+        {
+          "src": "/photo-fixtures/p/43aef14d37f26fa8-1800.webp",
+          "width": 1800
+        }
+      ],
+      "full": {
+        "src": "/photo-fixtures/p/43aef14d37f26fa8-1800.webp",
+        "width": 1800,
+        "height": 1200
+      }
+    },
+    {
+      "id": "example-three-01",
+      "fingerprint": "fixture:272681446646d40c",
+      "alt": "Describe photo one",
+      "caption": null,
+      "width": 1200,
+      "height": 1600,
+      "srcset": [
+        {
+          "src": "/photo-fixtures/p/272681446646d40c-400.webp",
+          "width": 400
+        },
+        {
+          "src": "/photo-fixtures/p/272681446646d40c-800.webp",
+          "width": 800
+        },
+        {
+          "src": "/photo-fixtures/p/272681446646d40c-1200.webp",
+          "width": 1200
+        }
+      ],
+      "full": {
+        "src": "/photo-fixtures/p/272681446646d40c-1200.webp",
+        "width": 1200,
+        "height": 1600
+      }
+    },
+    {
+      "id": "example-three-02",
+      "fingerprint": "fixture:fc89ed427537b325",
+      "alt": "Describe photo two",
+      "caption": null,
+      "width": 1800,
+      "height": 1200,
+      "srcset": [
+        {
+          "src": "/photo-fixtures/p/fc89ed427537b325-400.webp",
+          "width": 400
+        },
+        {
+          "src": "/photo-fixtures/p/fc89ed427537b325-800.webp",
+          "width": 800
+        },
+        {
+          "src": "/photo-fixtures/p/fc89ed427537b325-1200.webp",
+          "width": 1200
+        },
+        {
+          "src": "/photo-fixtures/p/fc89ed427537b325-1600.webp",
+          "width": 1600
+        },
+        {
+          "src": "/photo-fixtures/p/fc89ed427537b325-1800.webp",
+          "width": 1800
+        }
+      ],
+      "full": {
+        "src": "/photo-fixtures/p/fc89ed427537b325-1800.webp",
+        "width": 1800,
+        "height": 1200
+      }
+    },
+    {
+      "id": "example-three-03",
+      "fingerprint": "fixture:7f12960146adc139",
+      "alt": "Describe photo three",
+      "caption": null,
+      "width": 1400,
+      "height": 1400,
+      "srcset": [
+        {
+          "src": "/photo-fixtures/p/7f12960146adc139-400.webp",
+          "width": 400
+        },
+        {
+          "src": "/photo-fixtures/p/7f12960146adc139-800.webp",
+          "width": 800
+        },
+        {
+          "src": "/photo-fixtures/p/7f12960146adc139-1200.webp",
+          "width": 1200
+        },
+        {
+          "src": "/photo-fixtures/p/7f12960146adc139-1400.webp",
+          "width": 1400
+        }
+      ],
+      "full": {
+        "src": "/photo-fixtures/p/7f12960146adc139-1400.webp",
+        "width": 1400,
+        "height": 1400
+      }
+    }
+  ]
+}
