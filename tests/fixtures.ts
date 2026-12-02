@@ -45,6 +45,14 @@ export const test = base.extend<{ pageErrors: string[] }>({
 
 export { expect };
 
+/** On phones the menu is folded behind a Menu button: open it. Does nothing on wider screens. */
+export async function openMenu(page: Page) {
+  const button = page.getByRole('button', { name: 'Menu' });
+  if ((await button.isVisible()) && (await button.getAttribute('aria-expanded')) !== 'true') {
+    await button.click();
+  }
+}
+
 /** Load every lazy image by scrolling through the page, then return to the top. */
 export async function loadAllImages(page: Page) {
   await page.evaluate(async () => {

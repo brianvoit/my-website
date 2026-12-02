@@ -95,6 +95,7 @@ What it checks:
 
 - **Pages:** each page loads without errors and has its own title tag, unknown URLs show the 404 page (kept out of search), canonical URLs, sitemap and robots.txt use www.brianvoit.com, the share image exists, and drafts stay out of the live build
 - **Navigation:** every menu link, "Opinions" opening in a new tab, "Hire me" jumping to the contact block, the Email me / GitHub buttons
+- **Header:** stays at the top while scrolling on every page; on phones (640px and narrower) the menu folds into a Menu button that opens, closes with Escape, a tap outside or a link, and stays open without JavaScript; on the home page it's see-through over the hero; in-page links land below it; project names on the home and Work pages fit on one line
 - **Work:** every project has a page with its first link visible at the top without scrolling, the four sections, and working tiles and "Next project" links; no `TODO(` prompts left in project files
 - **Photography:** cards, project pages, tags, gallery, captions, "Next project" cycling
 - **Photo files:** every photo is a resized, compressed WebP with camera/GPS metadata removed; full-size links and link previews never use the original; no original files in the build; gallery files only point at processed copies

@@ -1,5 +1,6 @@
 ---
 import { projectHref, TONES, type Project } from '../lib/work';
+import { displayWidthEm } from '../lib/fit';
 
 interface Props {
   project: Project;
@@ -13,6 +14,8 @@ const { project, index, headingLevel } = Astro.props;
 const Heading = `h${headingLevel}` as const;
 const { name, type, summary, links } = project.data;
 const [primary] = links;
+// The name stays on one line and shrinks to fit (see .project-name). 2% spare for rounding.
+const fit = (displayWidthEm(name) * 1.02).toFixed(3);
 ---
 
 <!--
@@ -23,7 +26,7 @@ const [primary] = links;
   <span class="num fat" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
   <span class="project-body">
     <span class="project-type">{type}</span>
-    <Heading class="project-name fat"><a class="project-link" href={projectHref(project)}>{name}</a></Heading>
+    <Heading class="project-name fat" style={`--fit: ${fit}`}><a class="project-link" href={projectHref(project)}>{name}</a></Heading>
     <span class="project-desc">{summary}</span>
   </span>
   {primary && <a class="project-cta" href={primary.href}>{primary.label} <span aria-hidden="true">→</span></a>}
@@ -41,11 +44,20 @@ const [primary] = links;
   .t2 { background: var(--t2-bg); color: var(--t2-fg); --num: var(--t2-num); --btn-bg: var(--t2-btn-bg); --btn-fg: var(--t2-btn-fg); }
   .t3 { background: var(--t3-bg); color: var(--t3-fg); --num: var(--t3-num); --btn-bg: var(--t3-btn-bg); --btn-fg: var(--t3-btn-fg); }
   .num { font-size: 120px; line-height: .8; color: var(--num); }
-  .project-body { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  /* A container, so the name can size itself to this column's width (cqi). */
+  .project-body { min-width: 0; display: flex; flex-direction: column; gap: 4px; container-type: inline-size; }
   .project-type { font-weight: 900; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; }
-  .project-name { margin: 0; font-size: clamp(36px, 6vw, 80px); line-height: .9; overflow-wrap: break-word; }
+  /*
+    Always one line: as big as 80px, or smaller to fill the column exactly. --fit is the
+    name's width in em, measured from the font at build time (src/lib/fit.ts). Never bigger
+    than the section heading above it (.section-title is clamp(44px, 10vw, 140px)).
+  */
+  .project-name {
+    margin: 0; white-space: nowrap; line-height: .9;
+    font-size: min(80px, max(44px, 10vw), calc(100cqi / var(--fit)));
+  }
   /* Tall enough to tap on its own; its ::after makes the whole tile open the page. */
-  .project-link { display: block; padding-block: 8px; text-decoration: none; color: inherit; }
+  .project-link { display: flex; align-items: center; min-height: 44px; padding-block: 4px; text-decoration: none; color: inherit; }
   .project-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
   .project-link:focus-visible { outline: none; }
   .project-link:focus-visible::after { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 48px; }

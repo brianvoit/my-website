@@ -2,6 +2,7 @@
 import { site } from '../site.config';
 
 interface Props {
+  /** The home page: the bar starts see-through over the yellow hero. */
   onHero?: boolean;
   current?: 'work' | 'photos';
 }
@@ -9,19 +10,87 @@ interface Props {
 const { onHero = false, current } = Astro.props;
 ---
 
-<header class:list={['site-header', { 'on-hero': onHero }]}>
-  <a href="/" class="logo fat">bv.<span class="visually-hidden"> {site.name}, home</span></a>
-  <nav class="site-nav" aria-label="Main">
-    <a href="/work/" class="chip" aria-current={current === 'work' ? 'page' : undefined}>Work</a>
-    <a href="/photography/" class="chip" aria-current={current === 'photos' ? 'page' : undefined}>Photos</a>
-    {
-      site.opinions && (
-        <a href={site.opinions} class="chip chip-sage" target="_blank" rel="noopener">
-          Opinions <span aria-hidden="true">↗</span>
-          <span class="visually-hidden">(opens in a new tab)</span>
-        </a>
-      )
+<!--
+  The site header, on every page (rendered by layouts/Base.astro). It sticks to the top while
+  you scroll. On phones the menu folds into a Menu button; without JavaScript the menu simply
+  stays open, so it's never out of reach. Styles are in styles/global.css ("Header").
+-->
+<div class:list={['site-bar', { 'on-hero': onHero }]} data-site-bar>
+  <header class="wrap site-header">
+    <a href="/" class="logo fat">bv.<span class="visually-hidden"> {site.name}, home</span></a>
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-menu">
+      <span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+      Menu
+    </button>
+    <nav id="site-menu" class="site-nav" aria-label="Main">
+      <a href="/work/" class="chip" aria-current={current === 'work' ? 'page' : undefined}>Work</a>
+      <a href="/photography/" class="chip" aria-current={current === 'photos' ? 'page' : undefined}>Photos</a>
+      {
+        site.opinions && (
+          <a href={site.opinions} class="chip chip-sage" target="_blank" rel="noopener">
+            Opinions <span aria-hidden="true">↗</span>
+            <span class="visually-hidden">(opens in a new tab)</span>
+          </a>
+        )
+      }
+      <a href="#contact" class="chip chip-strong">Hire me</a>
+    </nav>
+  </header>
+</div>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-site-bar]');
+  const button = bar?.querySelector<HTMLButtonElement>('.menu-button');
+  const menu = bar?.querySelector<HTMLElement>('#site-menu');
+
+  if (bar && button && menu) {
+    let open = false;
+    // Home page: is the bar still over the yellow hero?
+    let overHero = bar.classList.contains('on-hero');
+
+    const render = () => {
+      bar.classList.toggle('menu-open', open);
+      // An open menu always uses the plain look, so its buttons read clearly.
+      bar.classList.toggle('on-hero', overHero && !open);
+      button.setAttribute('aria-expanded', String(open));
+    };
+    const setOpen = (value: boolean) => {
+      open = value;
+      render();
+    };
+
+    button.addEventListener('click', () => setOpen(!open));
+    // Picking a link closes the menu (Hire me jumps within the page, so nothing else would).
+    menu.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('a')) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && open) {
+        setOpen(false);
+        button.focus();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (open && !bar.contains(e.target as Node)) setOpen(false);
+    });
+    // Turning a phone sideways (or widening a window) past the breakpoint shows the full menu.
+    matchMedia('(min-width: 641px)').addEventListener('change', (e) => e.matches && setOpen(false));
+
+    // A soft shadow once the page scrolls under the bar.
+    const onScroll = () => bar.classList.toggle('scrolled', window.scrollY > 4);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    const hero = document.querySelector('[data-hero]');
+    if (hero) {
+      new IntersectionObserver(
+        ([entry]) => {
+          overHero = entry.isIntersecting;
+          render();
+        },
+        // "Over the hero" means the hero still reaches below the bar.
+        { rootMargin: `-${bar.offsetHeight}px 0px 0px 0px` },
+      ).observe(hero);
     }
-    <a href="#contact" class="chip chip-strong">Hire me</a>
-  </nav>
-</header>
+  }
+</script>

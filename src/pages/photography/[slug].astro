@@ -2,7 +2,6 @@
 import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import Header from '../../components/Header.astro';
 import Photo from '../../components/Photo.astro';
 import { site } from '../../site.config';
 import { getPhotoProjects, photoCount, projectHref, type PhotoProject } from '../../lib/photography';
@@ -68,8 +67,7 @@ const schema = [
 ];
 ---
 
-<Base schema={schema} title={`${title} · Photography · ${site.name}`} description={metaDescription} image={share.src} imageAlt={cover.alt}>
-  <div class="wrap"><Header current="photos" /></div>
+<Base current="photos" schema={schema} title={`${title} · Photography · ${site.name}`} description={metaDescription} image={share.src} imageAlt={cover.alt}>
   <main class="wrap">
 
     <section class="head" aria-labelledby="title">

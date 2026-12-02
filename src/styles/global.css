@@ -76,9 +76,25 @@ h1, h2, h3, h4 { margin: 0; font-weight: 400; }
 .section-title .accent { color: var(--accent); }
 
 /* ---------- Header ---------- */
+/*
+  A bar that sticks to the top of every page (components/Header.astro). --bar-h is its
+  height: the home hero slides up underneath it, and in-page links stop just below it.
+*/
+:root { --bar-h: 88px; }
+@media (max-width: 640px) { :root { --bar-h: 72px; } }
+html { scroll-padding-top: calc(var(--bar-h) + 16px); }
+
+.site-bar {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--bg);
+  transition: background-color .2s ease, box-shadow .2s ease;
+}
+.site-bar.scrolled { box-shadow: 0 10px 24px -16px rgba(43, 32, 27, .45); }
+/* Home page, while over the yellow hero: see-through, so the hero runs behind it. */
+.site-bar.on-hero { background: transparent; box-shadow: none; }
 .site-header {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-  padding-top: 24px;
+  min-height: var(--bar-h);
 }
 .logo {
   text-decoration: none; font-size: 32px; line-height: 1;
@@ -97,6 +113,34 @@ h1, h2, h3, h4 { margin: 0; font-weight: 400; }
 .chip[aria-current="page"], .on-hero .chip[aria-current="page"] { background: #E3A92B; color: #2B201B; }
 .chip.chip-sage, .on-hero .chip.chip-sage { background: var(--sage); color: var(--cream); }
 .chip.chip-strong, .on-hero .chip.chip-strong { background: var(--strong-bg); color: var(--strong-fg); }
+
+/* Phones: the menu folds into a Menu button (only with JavaScript; without it the menu stays open). */
+.menu-button { display: none; }
+@media (max-width: 640px) {
+  .js .menu-button {
+    display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px 0 16px;
+    border: 0; border-radius: 999px; cursor: pointer;
+    background: var(--strong-bg); color: var(--strong-fg);
+    font: 900 16px/1 var(--font-body);
+  }
+  .menu-bars { display: grid; gap: 4px; width: 18px; }
+  .menu-bars span { display: block; height: 2.5px; border-radius: 2px; background: currentColor; transition: transform .2s ease, opacity .2s ease; }
+  .menu-open .menu-bars span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+  .menu-open .menu-bars span:nth-child(2) { opacity: 0; }
+  .menu-open .menu-bars span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+  .js .site-nav { display: none; }
+  .js .menu-open .site-nav {
+    display: flex; flex-direction: column; gap: 10px;
+    position: absolute; left: 0; right: 0; top: 100%;
+    padding: 8px 24px 24px;
+    background: var(--bg);
+    border-radius: 0 0 32px 32px;
+    box-shadow: 0 18px 30px -18px rgba(43, 32, 27, .5);
+  }
+  .js .menu-open .site-nav .chip { justify-content: space-between; padding: 16px 22px; font-size: 20px; }
+  .js .menu-open .site-nav .chip:hover { transform: none; }
+}
 
 /* ---------- Buttons ---------- */
 .btn {

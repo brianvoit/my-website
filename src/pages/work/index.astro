@@ -1,6 +1,5 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Header from '../../components/Header.astro';
 import ProjectTile from '../../components/ProjectTile.astro';
 import { site } from '../../site.config';
 import { getProjects, projectHref } from '../../lib/work';
@@ -27,11 +26,11 @@ const schema = [
 ---
 
 <Base
+  current="work"
   schema={schema}
   title={`Work by ${site.name} · Tools, Apps & Games`}
   description={`Tools, apps and games by ${site.name}: what each one does, why it exists, and where to try it. Made in Minnesota.`}
 >
-  <div class="wrap"><Header current="work" /></div>
   <main class="wrap">
     <section class="head" aria-labelledby="title">
       <h1 id="title" class="fat page-title">All <span class="accent">Work</span></h1>

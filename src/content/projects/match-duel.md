@@ -1,5 +1,5 @@
 ---
-name: "World Cup Pick'Em"
+name: Match Duel
 type: Web game
 summary: "A head-to-head prediction game for two friends. Draft picks for every match of the 2026 World Cup, with points that escalate all the way to the Final."
 order: 3
@@ -11,7 +11,7 @@ note: Built for the 2026 FIFA World Cup.
 
 ## What it is
 
-World Cup Pick'Em is a prediction game for exactly two people. Send a friend an invite link and you're locked in one-on-one for the whole 2026 World Cup.
+Match Duel is a prediction game for exactly two people. Send a friend an invite link and you're locked in one-on-one for the whole 2026 World Cup.
 
 ## What it does
 
@@ -22,7 +22,7 @@ World Cup Pick'Em is a prediction game for exactly two people. Send a friend an 
 
 ## Why I built it
 
-TODO(Brian): Why did you build World Cup Pick'Em? Who did you play it with, and what was wrong with the prediction games that already existed?
+TODO(Brian): Why did you build Match Duel? Who did you play it with, and what was wrong with the prediction games that already existed?
 
 ## Problems it solves
 

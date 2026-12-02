@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import Header from '../components/Header.astro';
 import PhotoCard from '../components/PhotoCard.astro';
 import ProjectTile from '../components/ProjectTile.astro';
 import { site } from '../site.config';
@@ -40,16 +39,13 @@ const schema = [
 ];
 ---
 
-<Base schema={schema}>
+<Base schema={schema} heroHeader>
   <!--
-    The header sits outside <main> (so it is the page's banner landmark) but is drawn on
-    top of the hero. .top is a grid: row 1 is the header, and the hero background spans
-    rows 1-2 through a subgrid, so the hero always starts right under the header.
+    The sticky header (from the layout) starts see-through over the hero: .home slides up
+    underneath it by the header's height, and the hero pads its content back down.
   -->
-  <div class="top">
-    <div class="wrap header-slot"><Header onHero /></div>
     <main class="home">
-  <section class="hero" aria-label="Intro">
+  <section class="hero" aria-label="Intro" data-hero>
     <div class="blob blob1" aria-hidden="true"></div>
     <div class="blob blob2" aria-hidden="true"></div>
     <div class="wrap hero-inner">
@@ -123,19 +119,16 @@ const schema = [
   </section>
   </div>
     </main>
-  </div>
 </Base>
 
 <style>
-  /* Header over the hero */
-  .top { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; }
-  .header-slot { grid-row: 1; grid-column: 1; width: 100%; position: relative; z-index: 2; }
-  .home { grid-row: 1 / -1; grid-column: 1; display: grid; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); }
-  .after-hero { grid-row: 3; min-width: 0; }
+  /* Header over the hero: slide up under the sticky bar, then pad the hero's content back down. */
+  .home { margin-top: calc(-1 * var(--bar-h)); }
+  .after-hero { min-width: 0; }
 
   /* Hero */
   .hero {
-    grid-row: 1 / 3; display: grid; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr);
+    padding-top: var(--bar-h);
     background: var(--hero-bg);
     color: var(--hero-name);
     position: relative;
@@ -145,9 +138,9 @@ const schema = [
   .blob { position: absolute; }
   .blob1 { right: -140px; top: -120px; width: 520px; height: 520px; border-radius: 50%; background: var(--blob1); }
   .blob2 { left: -80px; bottom: -110px; width: 300px; height: 300px; border-radius: 80px; background: var(--blob2); transform: rotate(24deg); }
-  .hero-inner { grid-row: 2; width: 100%; position: relative; padding-bottom: 96px; }
+  .hero-inner { width: 100%; position: relative; padding-bottom: 96px; }
   .hero-name {
-    margin: 72px 0 0;
+    margin: 56px 0 0;
     font-size: clamp(72px, 19vw, 260px);
     line-height: .78;
     letter-spacing: -0.02em;
