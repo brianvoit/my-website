@@ -112,7 +112,7 @@ h1, h2, h3, h4 { margin: 0; font-weight: 400; }
 }
 .btn-ghost { background: var(--chip-bg); color: var(--chip-fg); }
 .btn-ghost .btn-icon { font-size: 18px; }
-.center-row { margin-top: 40px; display: flex; justify-content: center; }
+.center-row { margin-top: 40px; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
 
 /* ---------- Motion ---------- */
 @keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }

@@ -6,6 +6,7 @@ export const DRAFTS_URL = 'http://localhost:4323';
 export const PROD_PAGES = [
   { path: '/', name: 'home' },
   { path: '/photography/', name: 'photography' },
+  { path: '/work/', name: 'work' },
 ] as const;
 
 /** A draft photo project, only built into the drafts server. */

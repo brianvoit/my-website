@@ -2,12 +2,15 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import PhotoCard from '../components/PhotoCard.astro';
-import { site, projects } from '../site.config';
+import ProjectTile from '../components/ProjectTile.astro';
+import { site } from '../site.config';
 import { getPhotoProjects } from '../lib/photography';
+import { getProjects, projectHref } from '../lib/work';
 
 const photoProjects = (await getPhotoProjects()).slice(0, 3);
 const [featured, ...others] = photoProjects;
-const tones = ['t1', 't2', 't3'];
+// The first three projects (by `order` in src/content/projects). All of them are on /work/.
+const projects = (await getProjects()).slice(0, 3);
 
 const schema = [
   {
@@ -26,10 +29,10 @@ const schema = [
       position: i + 1,
       item: {
         '@type': 'CreativeWork',
-        name: p.name,
-        description: p.description,
-        url: p.href,
-        genre: p.type,
+        name: p.data.name,
+        description: p.data.summary,
+        url: `${site.url}${projectHref(p)}`,
+        genre: p.data.type,
         creator: { '@id': `${site.url}/#person` },
       },
     })),
@@ -70,21 +73,16 @@ const schema = [
       {
         projects.map((p, i) => (
           <li>
-            <a class:list={['project', tones[i % tones.length]]} href={p.href}>
-              <span class="num fat" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-              <span class="project-body">
-                <span class="project-type">{p.type}</span>
-                <h3 class="project-name fat">{p.name}</h3>
-                <span class="project-desc">{p.description}</span>
-              </span>
-              <span class="project-cta">{p.cta} →</span>
-            </a>
+            <ProjectTile project={p} index={i} headingLevel={3} />
           </li>
         ))
       }
     </ul>
     <div class="center-row">
-      <a class="btn btn-more" href={site.moreWork}>
+      <a class="btn btn-more" href="/work/">
+        All work <span class="btn-icon" aria-hidden="true">→</span>
+      </a>
+      <a class="btn btn-ghost" href={site.moreWork}>
         More on GitHub <span class="btn-icon" aria-hidden="true">↗</span>
       </a>
     </div>
@@ -170,28 +168,6 @@ const schema = [
   .work-head { margin-bottom: 32px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
   .work-intro { margin: 0; max-width: 22em; font-size: 18px; font-weight: 800; line-height: 1.5; color: var(--muted); }
   .projects { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
-  .project {
-    text-decoration: none;
-    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 20px 36px;
-    border-radius: 48px; padding: 36px 40px;
-    transition: transform .2s ease;
-  }
-  .project-cta { justify-self: end; white-space: nowrap; }
-  /* Tablets: button moves under the text, lined up with it. */
-  @media (max-width: 900px) {
-    .project { grid-template-columns: auto minmax(0, 1fr); }
-    .project-cta { grid-column: 2; justify-self: start; }
-  }
-  .project:hover { transform: translateX(10px); }
-  .t1 { background: var(--t1-bg); color: var(--t1-fg); --num: var(--t1-num); --btn-bg: var(--t1-btn-bg); --btn-fg: var(--t1-btn-fg); }
-  .t2 { background: var(--t2-bg); color: var(--t2-fg); --num: var(--t2-num); --btn-bg: var(--t2-btn-bg); --btn-fg: var(--t2-btn-fg); }
-  .t3 { background: var(--t3-bg); color: var(--t3-fg); --num: var(--t3-num); --btn-bg: var(--t3-btn-bg); --btn-fg: var(--t3-btn-fg); }
-  .num { font-size: 120px; line-height: .8; color: var(--num); }
-  .project-body { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-  .project-type { font-weight: 900; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; }
-  .project-name { margin: 0; font-size: clamp(36px, 6vw, 80px); line-height: .9; overflow-wrap: break-word; }
-  .project-desc { font-size: 19px; font-weight: 800; line-height: 1.5; max-width: 30em; }
-  .project-cta { background: var(--btn-bg); color: var(--btn-fg); border-radius: 999px; padding: 16px 24px; font-weight: 900; font-size: 17px; }
 
   /* Photography */
   .photos { padding-top: 120px; }
@@ -212,9 +188,5 @@ const schema = [
     .blob2 { width: 200px; height: 200px; border-radius: 56px; left: -70px; bottom: -165px; }
     .hero-name { margin-top: 56px; }
     .intro { font-size: 19px; }
-    .project { grid-template-columns: minmax(0, 1fr); padding: 28px 24px; border-radius: 36px; }
-    .project-cta { grid-column: 1; }
-    .num { font-size: 64px; }
-    .project-desc { font-size: 17px; }
   }
 </style>

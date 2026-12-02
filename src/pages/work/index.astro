@@ -1,0 +1,62 @@
+---
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import ProjectTile from '../../components/ProjectTile.astro';
+import { site } from '../../site.config';
+import { getProjects, projectHref } from '../../lib/work';
+
+const projects = await getProjects();
+const pageUrl = `${site.url}/work/`;
+const schema = [
+  {
+    '@type': 'CollectionPage',
+    url: pageUrl,
+    name: `Work by ${site.name}`,
+    isPartOf: { '@id': `${site.url}/#website` },
+    author: { '@id': `${site.url}/#person` },
+    hasPart: projects.map((p) => ({ '@type': 'CreativeWork', name: p.data.name, url: `${site.url}${projectHref(p)}` })),
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${site.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Work', item: pageUrl },
+    ],
+  },
+];
+---
+
+<Base
+  schema={schema}
+  title={`Work by ${site.name} · Tools, Apps & Games`}
+  description={`Tools, apps and games by ${site.name}: what each one does, why it exists, and where to try it. Made in Minnesota.`}
+>
+  <div class="wrap"><Header current="work" /></div>
+  <main class="wrap">
+    <section class="head" aria-labelledby="title">
+      <h1 id="title" class="fat page-title">All <span class="accent">Work</span></h1>
+      {site.workIntro && <p class="intro">{site.workIntro}</p>}
+    </section>
+    <ul class="projects">
+      {
+        projects.map((p, i) => (
+          <li>
+            <ProjectTile project={p} index={i} headingLevel={2} />
+          </li>
+        ))
+      }
+    </ul>
+    <div class="center-row">
+      <a class="btn btn-more" href={site.moreWork}>
+        More on GitHub <span class="btn-icon" aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .head { padding: 64px 0 40px; }
+  .page-title .accent { color: var(--accent); }
+  .intro { margin: 24px 0 0; max-width: 32em; font-size: 20px; font-weight: 800; line-height: 1.5; color: var(--muted); }
+  .projects { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
+</style>

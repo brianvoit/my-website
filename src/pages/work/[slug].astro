@@ -1,0 +1,175 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import { site } from '../../site.config';
+import { getProjects, projectHref, TONES, type Project } from '../../lib/work';
+
+export const getStaticPaths = (async () => {
+  const projects = await getProjects();
+  return projects.map((project, index) => ({
+    params: { slug: project.id },
+    props: { project, index, next: projects.length > 1 ? projects[(index + 1) % projects.length] : undefined },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  project: Project;
+  index: number;
+  next?: Project;
+}
+
+const { project, index, next } = Astro.props;
+const { name, type, summary, links, source, note } = project.data;
+const { Content } = await render(project);
+const tone = TONES[index % TONES.length];
+
+// The page's buttons: every link (the first is the big one), then the source code if it isn't already one of them.
+const buttons = [
+  ...links,
+  ...(source && !links.some((l) => l.href === source) ? [{ label: 'View source', href: source }] : []),
+];
+const isExternal = (href: string) => !href.startsWith(site.url) && /^https?:/.test(href);
+
+const pageUrl = `${site.url}${projectHref(project)}`;
+const schema = [
+  {
+    '@type': 'SoftwareApplication',
+    '@id': `${pageUrl}#app`,
+    name,
+    description: summary,
+    applicationCategory: type,
+    url: links[0]?.href ?? pageUrl,
+    mainEntityOfPage: pageUrl,
+    author: { '@id': `${site.url}/#person` },
+    ...(source && { sameAs: source }),
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${site.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Work', item: `${site.url}/work/` },
+      { '@type': 'ListItem', position: 3, name, item: pageUrl },
+    ],
+  },
+];
+---
+
+<Base schema={schema} title={`${name} · ${type} by ${site.name}`} description={summary}>
+  <div class="wrap"><Header current="work" /></div>
+  <main class="wrap">
+    <a class="back" href="/work/"><span aria-hidden="true">←</span> All work</a>
+
+    <section class:list={['intro-card', tone]} aria-labelledby="title">
+      <p class="type">{type}</p>
+      <h1 id="title" class="fat name">{name}</h1>
+      <p class="summary">{summary}</p>
+      {buttons.length > 0 && (
+      <div class="actions">
+        {
+          buttons.map((b, i) => (
+            <a class:list={['action', i === 0 ? 'primary' : 'secondary']} href={b.href}>
+              {b.label}
+              {isExternal(b.href) && <span aria-hidden="true">↗</span>}
+            </a>
+          ))
+        }
+      </div>
+      )}
+      {note && <p class="note">{note}</p>}
+    </section>
+
+    <article class="story">
+      <Content />
+    </article>
+
+    {
+      next && (
+        <a class="next" href={projectHref(next)}>
+          <span class="next-text">
+            <span class="next-label">Next project</span>
+            <span class="fat next-title">{next.data.name}</span>
+          </span>
+          <span class="next-arrow" aria-hidden="true">→</span>
+        </a>
+      )
+    }
+
+    <div class="all-row">
+      <a class="btn btn-more" href="/work/"><span class="btn-icon" aria-hidden="true">←</span> All work</a>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .back {
+    display: inline-flex; gap: 10px; margin-top: 40px; padding: 12px 0;
+    text-decoration: none; font-weight: 900; font-size: 16px;
+  }
+
+  /* The top of the page: one big tile in the project's color, with the links to try it. */
+  .intro-card { margin-top: 16px; border-radius: 48px; padding: 48px 48px 44px; }
+  .t1 { background: var(--t1-bg); color: var(--t1-fg); --btn-bg: var(--t1-btn-bg); --btn-fg: var(--t1-btn-fg); }
+  .t2 { background: var(--t2-bg); color: var(--t2-fg); --btn-bg: var(--t2-btn-bg); --btn-fg: var(--t2-btn-fg); }
+  .t3 { background: var(--t3-bg); color: var(--t3-fg); --btn-bg: var(--t3-btn-bg); --btn-fg: var(--t3-btn-fg); }
+  .type { margin: 0; font-weight: 900; font-size: 15px; letter-spacing: .12em; text-transform: uppercase; }
+  .name {
+    margin: 16px 0 0;
+    /* Never smaller than the section headings below it, including "Say hi!" (.section-title). */
+    font-size: clamp(44px, 10vw, 140px); line-height: .88; letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+  .summary { margin: 24px 0 0; max-width: 30em; font-size: 22px; font-weight: 800; line-height: 1.45; }
+  .actions { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 14px; }
+  .action {
+    display: inline-flex; align-items: center; gap: 12px; min-height: 56px;
+    border-radius: 999px; padding: 16px 30px;
+    text-decoration: none; font-weight: 900; font-size: 19px;
+    transition: transform .15s ease;
+  }
+  .action:hover { transform: rotate(-2deg) scale(1.04); }
+  .primary { background: var(--btn-bg); color: var(--btn-fg); font-size: 21px; padding-inline: 36px; }
+  .secondary { box-shadow: inset 0 0 0 3px currentColor; }
+  .note { margin: 22px 0 0; font-weight: 800; font-size: 16px; opacity: .9; }
+
+  /* What it is, what it does, why, problems: the Markdown body of src/content/projects/<slug>.md */
+  .story { max-width: 44em; margin-top: 24px; font-size: 20px; font-weight: 600; line-height: 1.65; }
+  .story :global(h2) { margin: 56px 0 16px; font-family: var(--font-display); font-size: clamp(28px, 4vw, 48px); line-height: 1; }
+  .story :global(p) { margin: 0 0 1em; }
+  .story :global(ul) { margin: 0 0 1em; padding-left: 1.2em; }
+  .story :global(li) { margin: 0 0 .6em; }
+  .story :global(li::marker) { color: var(--accent); }
+  .story :global(strong) { font-weight: 900; }
+  .story :global(a) { color: var(--accent); font-weight: 800; }
+
+  .next {
+    margin-top: 72px; text-decoration: none;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px;
+    background: var(--strong-bg); color: var(--strong-fg); border-radius: 48px; padding: 40px 44px;
+    transition: transform .2s ease;
+  }
+  .next:hover { transform: translateX(8px); }
+  .next-text { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .next-label { font-weight: 900; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; }
+  .next-title { font-size: clamp(36px, 6vw, 80px); line-height: .9; overflow-wrap: anywhere; }
+  .next-arrow {
+    width: 84px; height: 84px; border-radius: 50%; background: var(--accent); color: var(--strong-bg);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 900;
+  }
+  .all-row { margin-top: 48px; display: flex; justify-content: center; }
+
+  /* Phones: tighter, so the buttons stay above the fold even on a 320×640 screen. */
+  @media (max-width: 640px) {
+    .back { margin-top: 8px; }
+    .intro-card { margin-top: 12px; padding: 24px 24px 28px; border-radius: 36px; }
+    .name { margin-top: 10px; }
+    .summary { margin-top: 14px; font-size: 16px; line-height: 1.4; }
+    .actions { margin-top: 18px; gap: 10px; }
+    .action { font-size: 17px; padding: 14px 22px; }
+    .primary { font-size: 18px; padding-inline: 24px; }
+    .story { font-size: 18px; }
+    .next { padding: 28px; border-radius: 36px; }
+    .next-arrow { width: 64px; height: 64px; font-size: 28px; }
+  }
+</style>

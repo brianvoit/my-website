@@ -8,6 +8,8 @@ const PAGES = [
   { name: 'home with photos', url: `${DRAFTS_URL}/` },
   { name: 'photography', url: `${DRAFTS_URL}/photography/` },
   { name: 'photo project', url: DRAFT_PROJECT },
+  { name: 'work', url: '/work/' },
+  { name: 'project page', url: '/work/daily-tables/' },
   { name: '404', url: '/missing-page' },
 ];
 

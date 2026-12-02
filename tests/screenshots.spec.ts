@@ -8,6 +8,8 @@ const PAGES = [
   { name: 'home', url: `${DRAFTS_URL}/` },
   { name: 'photography', url: `${DRAFTS_URL}/photography/` },
   { name: 'project', url: DRAFT_PROJECT },
+  { name: 'work', url: `${DRAFTS_URL}/work/` },
+  { name: 'work-project', url: `${DRAFTS_URL}/work/daily-tables/` },
 ];
 
 for (const scheme of ['light', 'dark'] as const) {
