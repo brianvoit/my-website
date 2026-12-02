@@ -1,12 +1,13 @@
 """Decide what a run does, by comparing the albums in Photos with the gallery files.
 
-Pure logic: no Photos, no network, no files. sync.py carries the plan out.
+Pure logic: no Photos, no network, no files. core.py carries the plan out.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from .formats import ALLOWED, ALLOWED_OR
 from .manifest import slugify
 from .model import LibraryAlbum, LibraryPhoto
 
@@ -42,7 +43,9 @@ class GalleryStep:
 class Plan:
     galleries: list[GalleryStep] = field(default_factory=list)
     hide: list[str] = field(default_factory=list)  # slugs to mark hidden
-    empty_albums: list[str] = field(default_factory=list)  # album titles with no photos
+    empty_albums: list[str] = field(default_factory=list)  # album titles with nothing to publish
+    # Photos left out because of their format, by album title.
+    skipped: dict[str, list[str]] = field(default_factory=dict)
 
     def describe(self) -> list[str]:
         lines = []
@@ -54,7 +57,12 @@ class Plan:
                 f"({len(g.photos)} photos, {todo} to process)"
             )
         lines += [f"[hide] /photography/{slug}/ (album removed from the folder)" for slug in self.hide]
-        lines += [f"[skip] {title} (no photos in the album)" for title in self.empty_albums]
+        for title in self.empty_albums:
+            why = f"no {ALLOWED_OR} photos" if title in self.skipped else "no photos in the album"
+            lines.append(f"[skip] {title} ({why})")
+        for title, files in self.skipped.items():
+            shown = ", ".join(files[:5]) + (f" and {len(files) - 5} more" if len(files) > 5 else "")
+            lines.append(f"[skip] {title}: {len(files)} photo(s) not published (only {ALLOWED} are): {shown}")
         return lines
 
 
@@ -77,6 +85,8 @@ def build_plan(albums: list[LibraryAlbum], manifests: dict[str, dict]) -> Plan:
     live_albums: set[str] = set()
 
     for album in albums:
+        if album.skipped:
+            plan.skipped[album.title] = list(album.skipped)
         if not album.photos:
             plan.empty_albums.append(album.title)
             continue

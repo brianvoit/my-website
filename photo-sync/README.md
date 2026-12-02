@@ -6,7 +6,7 @@ Publishes albums from Apple Photos to brianvoit.com. Put an album in the **Websi
 
 Every 15 minutes (while your Mac is on and you're logged in) the script:
 
-1. Reads the albums inside the top-level **Website** folder in Photos.
+1. Reads the albums inside the top-level **Website** folder in Photos. Only photos whose original is a **JPG, PNG or HEIC** are published (see below).
 2. Exports any photo that's new or was edited since the last run (the edited version, as you see it in Photos).
 3. Makes WebP copies at 400–2,000 px plus a "full size" copy up to 2,400 px, turned upright, converted to sRGB, with all camera and GPS data removed. It checks every file and refuses to upload one that fails.
 4. Uploads them to Cloudflare R2, served from `photos.brianvoit.com`. Your original files never leave your Mac.
@@ -25,6 +25,17 @@ It works in its own private checkout of the repo (`~/Library/Application Support
 | A photo's **title** (Mac only) | Caption shown under the photo |
 | Earliest photo date | Gallery date |
 | Most common place / camera | Location and camera tags |
+
+### Which photos are published
+
+Only photos whose original file is a **JPG, PNG or HEIC** (iPhone photos are usually HEIC). Everything else stays off the site, and the log names each skipped file on every run:
+
+- **RAW is never published**, not even after you edit it in Photos. Photos keeps a JPEG of your edit, but the photo is still a RAW photo.
+- A **RAW+JPEG pair** from the camera publishes its JPEG, unless you've set Photos to use the RAW as the original.
+- TIFF, GIF and other formats are skipped too.
+- An album with nothing but skipped photos isn't published. If it was already live, it's hidden.
+
+Whatever the format, the files on the site are always WebP copies. Your original files never leave your Mac.
 
 Photos without a caption get "Photo 3 of North Shore" as their description, and the log says which. Add captions in Photos (on iPhone, swipe up on a photo) and the next run updates the site without re-uploading anything.
 
@@ -109,6 +120,7 @@ Log: `~/Library/Logs/brianvoit-photo-sync.log`
 |---|---|
 | `Couldn't open the Photos library` | Give the Python printed by `./install.sh` Full Disk Access. |
 | `There is no top-level folder named "Website"` | Create it, or set `PHOTOS_FOLDER` in `.env`. |
+| `[skip] North Shore: 2 photo(s) not published (only JPG, PNG and HEIC are)` | Those are RAW (or other) files. Expected; export a JPG from it into the album if you want it on the site. |
 | `skipped a photo ... not downloaded from iCloud` | Turn on "Download Originals to this Mac", or open the photo once in Photos. |
 | `https://photos.brianvoit.com/... returned 404` | Connect the custom domain to the bucket (setup step 1.2). Nothing goes live until it works. |
 | `The site build failed` | Nothing was pushed. The log shows the build error. |

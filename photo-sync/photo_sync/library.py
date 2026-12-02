@@ -6,6 +6,7 @@ import shutil
 from collections.abc import Iterable
 from pathlib import Path
 
+from .formats import skip_reason
 from .images import SETTINGS_VERSION
 from .model import LibraryAlbum, LibraryError, LibraryPhoto
 
@@ -106,7 +107,7 @@ def _exporter(photo):
             return files[0]
 
         path = run(False)
-        if not _pillow_can_open(path):  # RAW and other formats: let Photos convert it
+        if not _pillow_can_open(path):  # an edited version Pillow can't read: let Photos make a JPEG
             path = run(True)
         return path
 
@@ -146,6 +147,15 @@ def read_albums(folder_name: str) -> list[LibraryAlbum]:
 
     albums = []
     for album in folders[0].album_info:
-        photos = [p for p in album.photos if not p.ismovie and not p.intrash]
-        albums.append(LibraryAlbum(album.uuid, (album.title or "Untitled").strip(), [_photo(p) for p in photos]))
+        photos, skipped = [], []
+        for p in album.photos:
+            if p.ismovie or p.intrash:
+                continue
+            # Judged by the original file, so an edited RAW photo is still a RAW photo.
+            reason = skip_reason(p.uti_original, p.original_filename, is_raw=p.israw or p.raw_original)
+            if reason:
+                skipped.append(f"{p.original_filename} ({reason})")
+            else:
+                photos.append(_photo(p))
+        albums.append(LibraryAlbum(album.uuid, (album.title or "Untitled").strip(), photos, skipped))
     return albums

@@ -202,3 +202,23 @@ def test_example_galleries_are_never_touched_by_the_sync(tmp_path):
     plan, _ = run([LibraryAlbum("A1", "Example One", [lib.photo("p1")])], content, store, tmp_path)
     assert plan.hide == []  # examples aren't albums, so they're never hidden
     assert plan.galleries[0].slug == "example-one-2"  # and their URLs are never taken over
+
+
+def test_skipped_raw_photos_are_listed_and_never_published(tmp_path):
+    lib, content, store = setup(tmp_path)
+    album = LibraryAlbum("A1", "Lake", [lib.photo("p1")], skipped=["DSC0042.ARW (RAW)", "IMG_9.DNG (RAW)"])
+    plan, _ = run([album], content, store, tmp_path)
+    assert plan.skipped == {"Lake": ["DSC0042.ARW (RAW)", "IMG_9.DNG (RAW)"]}
+    assert any("2 photo(s) not published (only JPG, PNG and HEIC are): DSC0042.ARW (RAW), IMG_9.DNG (RAW)" in line for line in plan.describe())
+    assert [p["id"] for p in manifest.read_all(content)["lake"]["photos"]] == ["p1"]
+
+
+def test_an_album_of_only_raw_photos_publishes_nothing_and_hides_its_gallery(tmp_path):
+    lib, content, store = setup(tmp_path)
+    run([LibraryAlbum("A1", "Lake", [lib.photo("p1")])], content, store, tmp_path)
+    plan, _ = run([LibraryAlbum("A1", "Lake", [], skipped=["DSC1.ARW (RAW)"])], content, store, tmp_path)
+    assert plan.empty_albums == ["Lake"] and plan.hide == ["lake"]
+    assert "[skip] Lake (no JPG, PNG or HEIC photos)" in plan.describe()
+
+    plan, _ = run([LibraryAlbum("A2", "Woods", [], skipped=["DSC2.ARW (RAW)"])], content, store, tmp_path)
+    assert plan.galleries == [] and "woods" not in manifest.read_all(content)

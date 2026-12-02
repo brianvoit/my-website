@@ -30,4 +30,6 @@ class LibraryPhoto:
 class LibraryAlbum:
     uuid: str
     title: str
-    photos: list[LibraryPhoto]
+    photos: list[LibraryPhoto]  # only the publishable ones (see formats.py)
+    # Photos left out because of their format, e.g. "DSC0042.ARW (RAW)".
+    skipped: list[str] = field(default_factory=list)

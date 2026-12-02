@@ -36,6 +36,7 @@ The short version:
 
 - **Album name** → title and URL. **Photo order** → gallery order; the first photo is the cover.
 - **Caption** in Photos → the photo's description for screen readers (alt text). **Title** → caption under the photo.
+- Only photos whose original is a **JPG, PNG or HEIC** are published. **RAW photos are never published**, even edited; the log lists every skipped file.
 - Add an `index.md` next to a gallery's `photos.json` for intro text and overrides (title, description, location, camera, `draft: true`). The script never touches it.
 - Take an album out of the Website folder and the gallery is hidden; put it back and it returns.
 

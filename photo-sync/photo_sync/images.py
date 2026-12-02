@@ -20,6 +20,8 @@ from pathlib import Path
 
 from PIL import Image, ImageCms, ImageOps
 
+from .formats import ALLOWED, ALLOWED_PILLOW_FORMATS
+
 try:  # HEIC files from iPhones. Optional so the tests run on Linux CI without it.
     from pillow_heif import register_heif_opener
 
@@ -78,8 +80,15 @@ def source_hash(path: Path) -> str:
 
 
 def load(path: Path) -> Image.Image:
-    """Open a photo upright, in sRGB RGB, with no metadata attached."""
+    """Open a photo upright, in sRGB RGB, with no metadata attached.
+
+    Only JPG, PNG and HEIC files are accepted. This backs up the check on the original's
+    format in library.py: Pillow can open many RAW files (as TIFF) and would otherwise
+    publish the preview embedded in them.
+    """
     with Image.open(path) as im:
+        if im.format not in ALLOWED_PILLOW_FORMATS:
+            raise ImageCheckError(f"{path.name} is a {im.format or 'unknown'} file; only {ALLOWED} photos are published")
         im.load()
         upright = ImageOps.exif_transpose(im)
         icc = im.info.get("icc_profile")
