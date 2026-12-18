@@ -1,6 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "trailingSlash": true,
+  "redirects": [
+    { "source": "/work/activities/", "destination": "/work/nice-day/", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",
