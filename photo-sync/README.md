@@ -8,7 +8,7 @@ Every day at midnight (while you're logged in; if the Mac is asleep then, as soo
 
 1. Reads the albums inside the top-level **Website** folder in Photos. Only photos whose original is a **JPG, PNG or HEIC** are published (see below).
 2. Exports any photo that's new or was edited since the last run (the edited version, as you see it in Photos).
-3. Makes WebP copies at 400–2,000 px plus a "full size" copy up to 2,400 px, turned upright, converted to sRGB, with all camera and GPS data removed. It checks every file and refuses to upload one that fails.
+3. Makes WebP copies at 400–2,000 px plus a "full size" copy up to 2,400 px on its longest side (smaller if a very detailed photo would otherwise be over 1.5 MB), turned upright, converted to sRGB, with all camera and GPS data removed. It checks every file and refuses to upload one that fails.
 4. Uploads them to Cloudflare R2, served from `photos.brianvoit.com`. Your original files never leave your Mac.
 5. Writes `src/content/photography/<slug>/photos.json` for each album.
 6. Builds the site. If the build works, it commits the gallery files and pushes to `main`, and Vercel deploys.

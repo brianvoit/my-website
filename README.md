@@ -79,8 +79,8 @@ The short version:
 
 Visitors never download your original files; they never leave your Mac. photo-sync makes the files before upload (settings in [`photo-sync/photo_sync/images.py`](photo-sync/photo_sync/images.py)):
 
-- **Resized:** WebP copies from 400 to 2,000 px wide, and the browser picks the smallest one that fits the screen. "Open full size" links to a WebP no wider than 2,400 px.
-- **Compressed:** WebP at quality 78, lowered automatically if a file would be heavier than 0.4 bytes per pixel or 1.5 MB.
+- **Resized:** WebP copies from 400 to 2,000 px wide, and the browser picks the smallest one that fits the screen. "Open full size" links to a WebP no bigger than 2,400 px on its longest side.
+- **Compressed:** WebP at quality 78. If a file would be heavier than 0.4 bytes per pixel or 1.5 MB, the quality is lowered, and if that's not enough (very detailed photos), that copy is made a little smaller until it fits.
 - **Stripped:** camera metadata, including GPS location, and color profiles are removed. Photos are rotated the right way up and converted to sRGB first.
 - **Link previews:** each gallery gets one 1200×630 JPEG cropped from its cover, used only when the page is shared.
 

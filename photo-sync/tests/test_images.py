@@ -90,3 +90,24 @@ def test_file_names_change_when_the_picture_changes(tmp_path):
     Image.new("RGB", (500, 500), (3, 2, 1)).save(b)
     assert images.source_hash(a) != images.source_hash(b)
     assert images.source_hash(a) == images.source_hash(a)
+
+
+def test_portrait_full_size_is_capped_on_its_longest_side(tmp_path):
+    tall = tmp_path / "tall.jpg"
+    Image.new("RGB", (3000, 4500), (120, 90, 60)).save(tall, quality=90)
+    done = images.process(tall)
+    assert (done.full.width, done.full.height) == (1600, 2400)
+
+
+def test_too_detailed_photos_are_shrunk_until_they_fit(tmp_path, monkeypatch):
+    # Pure noise barely compresses, like a very detailed photo. With a tight limit,
+    # lowering the quality isn't enough, so the copy must get smaller instead of failing.
+    import os
+    noisy = tmp_path / "noisy.png"
+    Image.frombytes("RGB", (1200, 900), os.urandom(1200 * 900 * 3)).save(noisy)
+    monkeypatch.setattr(images, "MAX_FILE_BYTES", 150 * 1024)
+    done = images.process(noisy)
+    for v in [*done.srcset, done.full]:
+        assert len(v.data) <= 150 * 1024
+        assert f"-{v.width}.webp" in v.key
+    assert done.full.width < 1200

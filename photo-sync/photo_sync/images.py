@@ -33,10 +33,13 @@ except ImportError:  # pragma: no cover
 SETTINGS_VERSION = 1
 
 WIDTHS = (400, 800, 1200, 1600, 2000)
+# Longest side of the "open full size" copy, whether the photo is landscape or portrait.
 FULL_SIZE = 2400
 QUALITY = 78
-# If a WebP comes out heavier than the limits, try again at these lower qualities.
-FALLBACK_QUALITIES = (70, 62, 55)
+# If a WebP comes out heavier than the limits, try again at these lower qualities...
+FALLBACK_QUALITIES = (70, 62, 55, 48)
+# ...and if it's still too heavy (very detailed photos), make it this much smaller and repeat.
+SHRINK_STEP = 0.85
 MAX_BYTES_PER_PIXEL = 0.4
 MAX_FILE_BYTES = int(1.5 * 1024 * 1024)
 
@@ -124,16 +127,37 @@ def _resize(im: Image.Image, width: int) -> Image.Image:
     return out
 
 
-def _encode_webp(im: Image.Image) -> bytes:
-    """WebP at QUALITY, dropping quality only if the file would break the size limits."""
-    data = b""
+def _fits(data: bytes, im: Image.Image) -> bool:
+    return len(data) / (im.width * im.height) <= MAX_BYTES_PER_PIXEL and len(data) <= MAX_FILE_BYTES
+
+
+def _encode_webp(im: Image.Image) -> bytes | None:
+    """WebP at QUALITY, dropping quality only if the file would break the size limits.
+    None if even the lowest quality is too heavy."""
     for quality in (QUALITY, *FALLBACK_QUALITIES):
         buf = io.BytesIO()
         im.save(buf, "WEBP", quality=quality, method=5)
         data = buf.getvalue()
-        if len(data) / (im.width * im.height) <= MAX_BYTES_PER_PIXEL and len(data) <= MAX_FILE_BYTES:
-            break
-    return data
+        if _fits(data, im):
+            return data
+    return None
+
+
+def _webp_within_limits(im: Image.Image, width: int) -> tuple[Image.Image, bytes]:
+    """Resize to `width` and encode; shrink further, step by step, until the file fits."""
+    while True:
+        small = _resize(im, width)
+        data = _encode_webp(small)
+        if data is not None:
+            return small, data
+        width = max(1, int(small.width * SHRINK_STEP))
+
+
+def full_width(width: int, height: int) -> int:
+    """Width of the full-size copy: its longest side is at most FULL_SIZE."""
+    if width >= height:
+        return min(width, FULL_SIZE)
+    return min(width, max(1, round(FULL_SIZE * width / height)))
 
 
 def widths_for(source_width: int) -> list[int]:
@@ -152,15 +176,14 @@ def process(path: Path) -> ProcessedPhoto:
 
     def variant(width: int) -> Variant:
         if width not in made:
-            small = _resize(im, width)
-            data = _encode_webp(small)
+            small, data = _webp_within_limits(im, width)
             v = Variant(f"p/{digest}-{small.width}.webp", small.width, small.height, data, "image/webp")
             verify_webp(v)
             made[width] = v
         return made[width]
 
     srcset = [variant(w) for w in widths_for(im.width)]
-    full = variant(min(im.width, FULL_SIZE))
+    full = variant(full_width(im.width, im.height))
     return ProcessedPhoto(srcset=srcset, full=full)
 
 
