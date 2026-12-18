@@ -135,9 +135,9 @@ def read_albums(folder_name: str) -> list[LibraryAlbum]:
         db = osxphotos.PhotosDB()
     except Exception as err:
         raise LibraryError(
-            f"Couldn't open the Photos library: {err}. macOS is blocking access: give the Python "
-            "that ./try.sh or ./install.sh prints Full Disk Access, and use ./try.sh to run it by hand "
-            "(a terminal would need Full Disk Access of its own)."
+            f"Couldn't open the Photos library: {err}. macOS is blocking access: give "
+            "\"Photo Sync for Website\" (the app ./try.sh and ./install.sh print) Full Disk Access, "
+            "and use ./try.sh to run it by hand (a terminal would need Full Disk Access of its own)."
         ) from err
 
     folders = [f for f in db.folder_info if f.title == folder_name]

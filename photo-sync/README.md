@@ -102,9 +102,11 @@ Open `.env` and paste in the three R2 values. `.env` is ignored by git; keep it 
 ./try.sh             # publish for real
 ```
 
-The first time, it says macOS blocked access and prints a Python path: give that **Full Disk Access** (System Settings → Privacy & Security → Full Disk Access → **+**, then Cmd-Shift-G and paste), then run it again. That's the same permission the schedule needs.
+The first time, it says macOS blocked access and prints the path of **Photo Sync for Website.app**: give that app **Full Disk Access** (System Settings → Privacy & Security → Full Disk Access → **+**, then Cmd-Shift-G and paste), then run it again. That's the same permission the schedule needs.
 
-Why `./try.sh` and not `python -m photo_sync` in a terminal? macOS checks the *terminal app's* permission when you run something in it, so you'd have to give the terminal Full Disk Access too. `try.sh` runs the sync through launchd, exactly like the schedule, so only this folder's Python needs it. `--preview` names each gallery folder it writes. When you're done looking, delete those folders (or `git restore` any existing gallery it changed), since the real run will publish them anyway.
+The app is a tiny launcher (`launcher/`) that `try.sh` and `install.sh` build the first time. It runs this folder's Python, which inherits the app's permission, so the setting has a name you'll recognize and survives Homebrew upgrading Python. If `launcher.c` ever changes, the app is rebuilt and macOS drops the permission: grant it again.
+
+Why `./try.sh` and not `python -m photo_sync` in a terminal? macOS checks the *terminal app's* permission when you run something in it, so you'd have to give the terminal Full Disk Access too. `try.sh` runs the sync through launchd, exactly like the schedule, so only Photo Sync for Website needs it. `--preview` names each gallery folder it writes. When you're done looking, delete those folders (or `git restore` any existing gallery it changed), since the real run will publish them anyway.
 
 ### 5. Turn on the schedule
 
@@ -112,7 +114,7 @@ Why `./try.sh` and not `python -m photo_sync` in a terminal? macOS checks the *t
 ./install.sh
 ```
 
-It prints the path of the Python that needs **Full Disk Access** (the same one `./try.sh` asked for). Without it, the scheduled runs can't read your Photos library. Re-run `./install.sh` after Homebrew upgrades Python. `./install.sh --remove` turns the schedule off.
+It prints the path of the app that needs **Full Disk Access** (the same one `./try.sh` asked for). Without it, the scheduled runs can't read your Photos library. `./install.sh --remove` turns the schedule off.
 
 Log: `~/Library/Logs/brianvoit-photo-sync.log`
 
@@ -120,7 +122,7 @@ Log: `~/Library/Logs/brianvoit-photo-sync.log`
 
 | Log says | Fix |
 |---|---|
-| `Couldn't open the Photos library` | Give the Python printed by `./try.sh` or `./install.sh` Full Disk Access, and run by hand with `./try.sh`. |
+| `Couldn't open the Photos library` | Give **Photo Sync for Website** (printed by `./try.sh` or `./install.sh`) Full Disk Access, and run by hand with `./try.sh`. |
 | `There is no top-level folder named "Website"` | Create it, or set `PHOTOS_FOLDER` in `.env`. |
 | `[skip] North Shore: 2 photo(s) not published (only JPG, PNG and HEIC are)` | Those are RAW (or other) files. Expected; export a JPG from it into the album if you want it on the site. |
 | `skipped a photo ... not downloaded from iCloud` | Turn on "Download Originals to this Mac", or open the photo once in Photos. |

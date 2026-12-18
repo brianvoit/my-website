@@ -14,13 +14,15 @@ set -euo pipefail
 here="${0:A:h}"
 label="com.brianvoit.photo-sync.try"
 domain="gui/$(id -u)"
-python="$here/.venv/bin/python"
+
 
 case "${1:-}" in
   ""|--dry-run|--preview) ;;
   *) echo "Usage: ./try.sh [--dry-run | --preview]"; exit 2 ;;
 esac
-[[ -x "$python" ]] || { echo "Set up the Python environment first (see README)."; exit 1; }
+[[ -x "$here/.venv/bin/python" ]] || { echo "Set up the Python environment first (see README)."; exit 1; }
+app="$("$here/launcher/build.sh")"
+launcher="$app/Contents/MacOS/photo-sync-for-website"
 
 work="$(mktemp -d -t photo-sync-try)"
 log="$work/sync.log"
@@ -36,7 +38,7 @@ cat > "$plist" <<EOF
 <dict>
   <key>Label</key><string>$label</string>
   <key>ProgramArguments</key>
-  <array><string>$python</string><string>-m</string><string>photo_sync</string>$extra</array>
+  <array><string>$launcher</string>$extra</array>
   <key>WorkingDirectory</key><string>$here</string>
   <key>EnvironmentVariables</key><dict><key>PATH</key><string>$PATH</string></dict>
   <key>RunAtLoad</key><true/>
@@ -59,17 +61,13 @@ done
 cat "$log" 2>/dev/null
 
 if grep -q "Couldn't open the Photos library" "$log" 2>/dev/null; then
-  real="$(realpath "$python")"
-  app="${real:h:h}/Resources/Python.app"
   cat <<MSG
-
-macOS blocked access to your Photos library. Give this Python Full Disk Access:
+macOS blocked access to your Photos library. Give "Photo Sync for Website" Full Disk Access:
 System Settings > Privacy & Security > Full Disk Access > + , press Cmd-Shift-G and paste:
 
-  $real
+  $app
+
+Then run ./try.sh ${1:-} again.
 MSG
-  [[ -d "$app" ]] && echo "  $app   (add this one too)"
-  echo
-  echo "Then run ./try.sh ${1:-} again."
 fi
 exit "${code:-1}"

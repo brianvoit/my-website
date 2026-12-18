@@ -16,25 +16,22 @@ if [[ "${1:-}" == "--remove" ]]; then
   exit 0
 fi
 
-python="$here/.venv/bin/python"
-[[ -x "$python" ]] || { echo "Set up the Python environment first (see README)."; exit 1; }
+[[ -x "$here/.venv/bin/python" ]] || { echo "Set up the Python environment first (see README)."; exit 1; }
 [[ -f "$here/.env" ]] || { echo "Create $here/.env first (copy .env.example)."; exit 1; }
+app="$("$here/launcher/build.sh")"
+launcher="$app/Contents/MacOS/photo-sync-for-website"
 
 mkdir -p "${plist:h}" "${log:h}"
-sed -e "s#__PYTHON__#$python#" -e "s#__DIR__#$here#" -e "s#__LOG__#$log#" -e "s#__PATH__#$PATH#" "$here/launchd.plist" > "$plist"
+sed -e "s#__LAUNCHER__#$launcher#" -e "s#__DIR__#$here#" -e "s#__LOG__#$log#" -e "s#__PATH__#$PATH#" "$here/launchd.plist" > "$plist"
 launchctl bootstrap "$domain" "$plist"
 
-real="$(realpath "$python")"
-app="${real:h:h}/Resources/Python.app"
 cat <<MSG
 Runs every day at midnight (when the Mac wakes, if it was asleep). Log: $log
 To publish right away, run ./try.sh
 
-One-time step: give this Python Full Disk Access so it can read your Photos library.
-System Settings > Privacy & Security > Full Disk Access > + , press Cmd-Shift-G and paste:
+One-time step, if you haven't already: give "Photo Sync for Website" Full Disk Access so it
+can read your Photos library. System Settings > Privacy & Security > Full Disk Access > + ,
+press Cmd-Shift-G and paste:
 
-  $real
+  $app
 MSG
-[[ -d "$app" ]] && echo "  $app   (add this one too)"
-echo
-echo "Re-run ./install.sh after Homebrew upgrades Python: the path above changes and macOS drops the permission."
