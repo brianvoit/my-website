@@ -1,6 +1,5 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Header from '../../components/Header.astro';
 import PhotoCard from '../../components/PhotoCard.astro';
 import { site } from '../../site.config';
 import { getPhotoProjects, projectHref } from '../../lib/photography';
@@ -27,11 +26,11 @@ const schema = [
 ---
 
 <Base
+  current="photos"
   schema={schema}
   title={`Photography by ${site.name} · Minnesota`}
   description={`Photo projects by ${site.name}, shot in Minnesota and beyond. Each project is a short, focused series. Open any one to see the full gallery.`}
 >
-  <div class="wrap"><Header current="photos" /></div>
   <main class="wrap">
     <section class="head" aria-labelledby="title">
       <h1 id="title" class="fat page-title">Photo<span class="accent">graphy</span></h1>

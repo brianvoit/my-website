@@ -1,4 +1,4 @@
-import { test, expect, PROD_PAGES } from './fixtures';
+import { test, expect, openMenu, PROD_PAGES } from './fixtures';
 
 for (const { path, name } of PROD_PAGES) {
   test.describe(`${name} header`, () => {
@@ -7,8 +7,9 @@ for (const { path, name } of PROD_PAGES) {
     });
 
     test('has every menu link, all visible', async ({ page }) => {
+      await openMenu(page);
       const nav = page.getByRole('navigation', { name: 'Main' });
-      await expect(nav.getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/#work');
+      await expect(nav.getByRole('link', { name: 'Work' })).toHaveAttribute('href', '/work/');
       await expect(nav.getByRole('link', { name: 'Photos' })).toHaveAttribute('href', '/photography/');
       await expect(nav.getByRole('link', { name: 'Hire me' })).toHaveAttribute('href', '#contact');
       for (const link of await nav.getByRole('link').all()) {
@@ -17,6 +18,7 @@ for (const { path, name } of PROD_PAGES) {
     });
 
     test('Opinions opens BitterSunshine.com in a new tab', async ({ page }) => {
+      await openMenu(page);
       const opinions = page.getByRole('link', { name: /Opinions/ });
       await expect(opinions).toHaveAttribute('href', 'https://bittersunshine.com');
       await expect(opinions).toHaveAttribute('target', '_blank');
@@ -24,6 +26,7 @@ for (const { path, name } of PROD_PAGES) {
     });
 
     test('Hire me jumps to the contact block', async ({ page }) => {
+      await openMenu(page);
       await page.getByRole('link', { name: 'Hire me' }).click();
       await expect(page).toHaveURL(/#contact$/);
       await expect(page.getByRole('heading', { name: 'Say hi!' })).toBeInViewport();
@@ -57,9 +60,10 @@ test.describe('contact block', () => {
   });
 });
 
-test('Work link from another page lands on Latest Work', async ({ page }) => {
+test('Work link opens the list of all projects', async ({ page }) => {
   await page.goto('/photography/');
+  await openMenu(page);
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Work' }).click();
-  await expect(page).toHaveURL(/\/#work$/);
-  await expect(page.getByRole('heading', { name: 'Latest Work' })).toBeInViewport();
+  await expect(page).toHaveURL(/\/work\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('All Work');
 });

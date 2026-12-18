@@ -18,7 +18,7 @@ test.describe('pages load', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Misdeal.');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
-    await expect(page.getByRole('link', { name: /See the latest work/ })).toHaveAttribute('href', '/#work');
+    await expect(page.getByRole('link', { name: /See the latest work/ })).toHaveAttribute('href', '/work/');
     await page.getByRole('link', { name: /Back home/ }).click();
     await expect(page).toHaveURL(/\/$/);
   });
@@ -28,6 +28,10 @@ test.describe('pages load', () => {
     await expect(page).toHaveTitle('Brian Voit · Small, Useful Tools & Games from Minnesota');
     await page.goto('/photography/');
     await expect(page).toHaveTitle('Photography by Brian Voit · Minnesota');
+    await page.goto('/work/');
+    await expect(page).toHaveTitle('Work by Brian Voit · Tools, Apps & Games');
+    await page.goto('/work/daily-tables/');
+    await expect(page).toHaveTitle('Daily Tables · Web app by Brian Voit');
   });
 });
 
@@ -54,6 +58,8 @@ test.describe('search engines', () => {
     const sitemap = await (await request.get('/sitemap-0.xml')).text();
     expect(sitemap).toContain('<loc>https://www.brianvoit.com/</loc>');
     expect(sitemap).toContain('<loc>https://www.brianvoit.com/photography/</loc>');
+    expect(sitemap).toContain('<loc>https://www.brianvoit.com/work/</loc>');
+    expect(sitemap).toContain('<loc>https://www.brianvoit.com/work/daily-tables/</loc>');
     expect(sitemap).not.toContain('example-');
     expect(sitemap).not.toContain('brianvoit.com/404');
   });

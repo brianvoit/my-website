@@ -18,13 +18,47 @@ Everything personal is in [`src/site.config.ts`](src/site.config.ts):
 - `title`, `description`: the home page title tag and meta description
 - `intro`: the paragraph in the hero
 - `openTo`: what you're open to (shows a green pill in the hero; leave `''` to hide)
-- `workIntro`: the line next to the Latest Work heading
+- `workIntro`: the line next to the Latest Work heading (and under the title on `/work/`)
 - `photographyIntro`: one line next to the Photography heading on the home page
 - `contactIntro`: the line under "Say hi!"
 - `email`, `linkedin`: contact buttons (hidden while empty)
-- `projects`: the "Latest Work" list, in order. Each has a `type` label (e.g. "Web app") and a button label (`cta`)
 
 The image people see when a link to the site is shared is `public/og.png` (1200×630). Photo project pages use their cover photo instead.
+
+## Add or change a project
+
+Each project is one file in [`src/content/projects/`](src/content/projects/), and gets its own page. The file name is the URL: `daily-tables.md` is published at `/work/daily-tables/`. Nothing is pulled from GitHub, so you choose which projects appear and what they're called.
+
+```md
+---
+name: Daily Tables                 # the title everywhere
+type: Web app                      # the small label above it
+summary: "One or two sentences."   # the tile, the page intro, and the search/social description (50–160 characters)
+order: 1                           # position in every list; the home page shows the first three
+links:                             # optional: the buttons at the top of the page; the first is the big
+  - label: Play today's hand       #   one, and the button on the project's tile. Leave out while
+    href: https://dailytables.com  #   there's nothing to try yet, and say why in `note`
+source: https://github.com/you/repo   # optional: adds a "View source" button
+note: Built for the 2026 World Cup.   # optional: a short line under the buttons
+draft: true                           # optional: keeps it off the live site (still in `npm run dev`)
+---
+
+## What it is
+
+## What it does
+
+## Why I built it
+
+## Problems it solves
+```
+
+Write the page under those four headings (the tests expect them, in that order). Lists, **bold** and links work as usual in Markdown.
+
+- **Rename a project:** change `name`. To change its URL too, rename the file.
+- **Reorder:** change the `order` numbers.
+- **Remove one:** delete its file, or add `draft: true` to keep it for later.
+
+The tests fail while any project still has a `TODO(` in it, so a half-written page can't go live.
 
 ## Post a photo project
 
@@ -61,6 +95,8 @@ What it checks:
 
 - **Pages:** each page loads without errors and has its own title tag, unknown URLs show the 404 page (kept out of search), canonical URLs, sitemap and robots.txt use www.brianvoit.com, the share image exists, and drafts stay out of the live build
 - **Navigation:** every menu link, "Opinions" opening in a new tab, "Hire me" jumping to the contact block, the Email me / GitHub buttons
+- **Header:** stays at the top while scrolling on every page; on phones (640px and narrower) the menu folds into a Menu button that opens, closes with Escape, a tap outside or a link, and stays open without JavaScript; on the home page it's see-through over the hero; in-page links land below it; project names on the home and Work pages fit on one line
+- **Work:** every project has a page with its first link visible at the top without scrolling, the four sections, and working tiles and "Next project" links; no `TODO(` prompts left in project files
 - **Photography:** cards, project pages, tags, gallery, captions, "Next project" cycling
 - **Photo files:** every photo is a resized, compressed WebP with camera/GPS metadata removed; full-size links and link previews never use the original; no original files in the build; gallery files only point at processed copies
 - **Light/dark:** colors follow the system setting and switch live; animations stop for "reduce motion"

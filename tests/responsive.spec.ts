@@ -8,6 +8,8 @@ const PAGES = [
   { name: 'home with photos', url: `${DRAFTS_URL}/` },
   { name: 'photography', url: `${DRAFTS_URL}/photography/` },
   { name: 'photo project', url: DRAFT_PROJECT },
+  { name: 'work', url: '/work/' },
+  { name: 'project page', url: '/work/daily-tables/' },
   { name: '404', url: '/missing-page' },
 ];
 
@@ -55,7 +57,7 @@ for (const scheme of ['light', 'dark'] as const) {
 
 test('links are big enough to tap on touch screens', async ({ page }, testInfo) => {
   test.skip(!testInfo.project.use.hasTouch, 'touch screens only');
-  for (const url of ['/', DRAFT_PROJECT]) {
+  for (const url of ['/', DRAFT_PROJECT, '/work/', '/work/marketing-inspector/']) {
     await page.goto(url);
     const small = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('a[href], button')]

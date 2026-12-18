@@ -1,4 +1,4 @@
-import { test, expect, loadAllImages, DRAFTS_URL, DRAFT_PROJECT } from './fixtures';
+import { test, expect, loadAllImages, openMenu, DRAFTS_URL, DRAFT_PROJECT } from './fixtures';
 
 // These run against the drafts build, which includes the three example projects.
 test.describe('photography (with example projects)', () => {
@@ -69,6 +69,7 @@ test.describe('photography (with example projects)', () => {
 
   test('Photos menu item is marked as the current section', async ({ page }) => {
     await page.goto(DRAFT_PROJECT);
+    await openMenu(page);
     await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Photos' })).toHaveAttribute(
       'aria-current',
       'page',

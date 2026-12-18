@@ -1,0 +1,84 @@
+---
+import { projectHref, TONES, type Project } from '../lib/work';
+import { displayWidthEm } from '../lib/fit';
+
+interface Props {
+  project: Project;
+  /** Position in the list, from 0: sets the number and the color. */
+  index: number;
+  /** Heading level for the project name: one below the heading of the section it sits in. */
+  headingLevel: 2 | 3;
+}
+
+const { project, index, headingLevel } = Astro.props;
+const Heading = `h${headingLevel}` as const;
+const { name, type, summary, links } = project.data;
+const [primary] = links;
+// The name stays on one line and shrinks to fit (see .project-name). 2% spare for rounding.
+const fit = (displayWidthEm(name) * 1.02).toFixed(3);
+---
+
+<!--
+  Two links: the name opens the project's page (and, stretched over the tile, makes the
+  whole tile clickable); the button goes straight to the first "try it" link, if there is one.
+-->
+<article class:list={['project', TONES[index % TONES.length]]}>
+  <span class="num fat" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+  <span class="project-body">
+    <span class="project-type">{type}</span>
+    <Heading class="project-name fat" style={`--fit: ${fit}`}><a class="project-link" href={projectHref(project)}>{name}</a></Heading>
+    <span class="project-desc">{summary}</span>
+  </span>
+  {primary && <a class="project-cta" href={primary.href}>{primary.label} <span aria-hidden="true">→</span></a>}
+</article>
+
+<style>
+  .project {
+    position: relative;
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 20px 36px;
+    border-radius: 48px; padding: 36px 40px;
+    transition: transform .2s ease;
+  }
+  .project:hover { transform: translateX(10px); }
+  .t1 { background: var(--t1-bg); color: var(--t1-fg); --num: var(--t1-num); --btn-bg: var(--t1-btn-bg); --btn-fg: var(--t1-btn-fg); }
+  .t2 { background: var(--t2-bg); color: var(--t2-fg); --num: var(--t2-num); --btn-bg: var(--t2-btn-bg); --btn-fg: var(--t2-btn-fg); }
+  .t3 { background: var(--t3-bg); color: var(--t3-fg); --num: var(--t3-num); --btn-bg: var(--t3-btn-bg); --btn-fg: var(--t3-btn-fg); }
+  .num { font-size: 120px; line-height: .8; color: var(--num); }
+  /* A container, so the name can size itself to this column's width (cqi). */
+  .project-body { min-width: 0; display: flex; flex-direction: column; gap: 4px; container-type: inline-size; }
+  .project-type { font-weight: 900; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; }
+  /*
+    Always one line: as big as 80px, or smaller to fill the column exactly. --fit is the
+    name's width in em, measured from the font at build time (src/lib/fit.ts). Never bigger
+    than the section heading above it (.section-title is clamp(44px, 10vw, 140px)).
+  */
+  .project-name {
+    margin: 0; white-space: nowrap; line-height: .9;
+    font-size: min(80px, max(44px, 10vw), calc(100cqi / var(--fit)));
+  }
+  /* Tall enough to tap on its own; its ::after makes the whole tile open the page. */
+  .project-link { display: flex; align-items: center; min-height: 44px; padding-block: 4px; text-decoration: none; color: inherit; }
+  .project-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .project-link:focus-visible { outline: none; }
+  .project-link:focus-visible::after { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 48px; }
+  .project-desc { font-size: 19px; font-weight: 800; line-height: 1.5; max-width: 30em; }
+  .project-cta {
+    position: relative; z-index: 1; /* above the tile-wide link */
+    justify-self: end; white-space: nowrap; text-decoration: none;
+    background: var(--btn-bg); color: var(--btn-fg);
+    border-radius: 999px; padding: 16px 24px; font-weight: 900; font-size: 17px;
+  }
+  .project-cta:hover { filter: brightness(1.08); }
+
+  /* Tablets: button moves under the text, lined up with it. */
+  @media (max-width: 900px) {
+    .project { grid-template-columns: auto minmax(0, 1fr); }
+    .project-cta { grid-column: 2; justify-self: start; }
+  }
+  @media (max-width: 640px) {
+    .project { grid-template-columns: minmax(0, 1fr); padding: 28px 24px; border-radius: 36px; }
+    .project-cta { grid-column: 1; white-space: normal; }
+    .num { font-size: 64px; }
+    .project-desc { font-size: 17px; }
+  }
+</style>
