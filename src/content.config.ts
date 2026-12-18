@@ -63,7 +63,7 @@ const projects = defineCollection({
     // One or two sentences: the tile on the home page, the page intro, and the search/social
     // description (which is why it must fit in a search result).
     summary: z.string().min(50).max(160),
-    // Position in every list, 1 first. The home page shows the first three.
+    // Position in every list, 1 first. The home page shows the first four.
     order: z.number().int(),
     // The buttons at the top of the page. The first is the big one, and the one on the tile.
     // Leave it out while there's nothing to try yet (say why in `note`).

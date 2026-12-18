@@ -22,7 +22,7 @@ Daily Tables is a card-game trainer built around a ten-minute daily habit. You s
 
 ## Why I built it
 
-I play cards, and I wanted to get better without grinding through hours of hands or a shelf of strategy books. The fastest way to improve is feedback on the decision you just made, while the hand is still fresh, and most card apps either just deal or bury you in charts. So I built a coach that grades every decision and explains it, in a session short enough to do every day.
+I wanted to get better at poker. Playing on my own never told me which decisions were mistakes, and studying meant hours of charts and books. So I built a coach that grades every decision and explains it while the hand is still fresh, in a session short enough to do every day.
 
 ## Problems it solves
 

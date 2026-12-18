@@ -97,6 +97,7 @@ test('Latest Work tiles keep the number, text and button inside the tile', async
   for (const tile of await page.locator('.project').all()) {
     const box = (await tile.boundingBox())!;
     for (const part of ['.num', '.project-name', '.project-cta']) {
+      if (!(await tile.locator(part).count())) continue; // a project with nothing to try yet has no button
       const b = (await tile.locator(part).boundingBox())!;
       expect(b.x).toBeGreaterThanOrEqual(box.x - 1);
       expect(b.x + b.width).toBeLessThanOrEqual(box.x + box.width + 1);
@@ -108,6 +109,7 @@ test('Latest Work buttons line up with the project text below desktop width', as
   await page.goto('/');
   const width = page.viewportSize()!.width;
   for (const tile of await page.locator('.project').all()) {
+    if (!(await tile.locator('.project-cta').count())) continue; // no button yet
     const body = (await tile.locator('.project-body').boundingBox())!;
     const cta = (await tile.locator('.project-cta').boundingBox())!;
     if (width > 900) {

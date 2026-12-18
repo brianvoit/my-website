@@ -2,7 +2,7 @@
 name: Whiskey Advent
 type: Web app
 summary: "A private advent calendar for whiskey tasting. A group rates 24 December pours, keeps tasting notes, and sees how their palates compare."
-order: 4
+order: 6
 links:
   - label: View source
     href: https://github.com/brianvoit/whiskey-advent
@@ -22,7 +22,7 @@ Whiskey Advent turns a whiskey advent calendar into a shared tasting. Each of th
 
 ## Why I built it
 
-A whiskey advent calendar is more fun when friends taste along, but our notes ended up scattered across group texts, and by Christmas nobody remembered what they'd thought of day 3. I wanted one place where the whole group could rate each pour, keep notes, and see how our tastes compared.
+A group of friends and I share a whiskey advent calendar each December, but our tasting notes kept getting lost. I wanted one place where everyone could rate each pour blind, before seeing the label, keep their notes, and see how our palates compare.
 
 ## Problems it solves
 

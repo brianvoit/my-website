@@ -2,8 +2,8 @@
 name: Take Time Off
 type: iPhone app
 summary: "A PTO tracker and planner: know your balance on any date, get warned before days expire, and turn one PTO day into a four-day weekend."
-order: 6
-note: "Coming to the App Store for iPhone. No account, no ads, no tracking."
+order: 4
+note: "In beta on TestFlight for iPhone. No account, no ads, no tracking."
 ---
 
 ## What it is
@@ -20,7 +20,7 @@ Take Time Off tracks your paid time off the way your employer does, then helps y
 
 ## Why I built it
 
-Working out my own PTO meant a pay stub, an HR policy and a spreadsheet: how much have I earned by June, will anything expire in December, and is it worth taking the Friday after Thanksgiving? I wanted an app that knew the rules of my plan and could answer those questions on any date, so I'd stop leaving days on the table.
+Tracking my PTO meant a pay stub, an HR policy and a spreadsheet, and I still lost days to a use-it-or-lose-it deadline I didn't see coming. I wanted an app that knew the rules of my plan, warned me before time expired, and helped me turn the days I had into longer breaks.
 
 ## Problems it solves
 

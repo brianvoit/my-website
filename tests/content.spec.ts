@@ -12,11 +12,11 @@ test.describe('home page content', () => {
     await expect(page.getByText("I'm a digital marketer who builds the tools")).toBeVisible();
   });
 
-  test('Latest Work lists the three projects with working links', async ({ page }) => {
+  test('Latest Work lists the first four projects with working links', async ({ page }) => {
     const work = page.locator('#work');
     await expect(work.getByRole('heading', { name: 'Latest Work' })).toBeVisible();
     const items = work.locator('.projects > li');
-    await expect(items).toHaveCount(3);
+    await expect(items).toHaveCount(4);
     // Each tile: the name opens the project's page, the button goes straight to the app.
     await expect(items.nth(0).getByRole('link', { name: 'Daily Tables' })).toHaveAttribute('href', '/work/daily-tables/');
     await expect(items.nth(0).locator('.project-cta')).toHaveAttribute('href', 'https://dailytables.com');
@@ -24,7 +24,8 @@ test.describe('home page content', () => {
     await expect(items.nth(0)).toContainText("Play today's hand");
     for (const item of await items.all()) {
       await expect(item.locator('.project-link')).toHaveAttribute('href', /^\/work\/[a-z0-9-]+\/$/);
-      await expect(item.locator('.project-cta')).toHaveAttribute('href', /^https:\/\//);
+      // A project with nothing to try yet (no links) has no button.
+      for (const cta of await item.locator('.project-cta').all()) await expect(cta).toHaveAttribute('href', /^https:\/\//);
     }
     await expect(work.getByText('Side projects, shipped.')).toBeVisible();
     await expect(work.getByRole('link', { name: /All work/ })).toHaveAttribute('href', '/work/');
@@ -38,10 +39,10 @@ test.describe('home page content', () => {
     await expect(page.locator('#contact')).toContainText('I read everything.');
   });
 
-  test('empty config fields stay hidden', async ({ page }) => {
-    // openTo and linkedin are blank in site.config.ts, so their pill and button must not render.
+  test('empty config fields stay hidden, filled ones show', async ({ page }) => {
+    // openTo is blank in site.config.ts, so its pill must not render.
     await expect(page.getByText(/^open to/)).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'LinkedIn' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/brianvoit/');
   });
 });
 

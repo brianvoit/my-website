@@ -2,7 +2,7 @@
 name: Nice Day
 type: iPhone & Mac app
 summary: "Pick the things you love to do outside, and Nice Day finds the best weather windows to do them, inside the hours you're actually free."
-order: 5
+order: 3
 links:
   - label: Visit whataniceday.app
     href: https://www.whataniceday.app/
@@ -22,7 +22,7 @@ Nice Day tells you when the weather is right for the things you love to do. Inst
 
 ## Why I built it
 
-In Minnesota, the weather decides most of my plans outside. I'd read the forecast, then try to work out whether tomorrow morning or Saturday afternoon was better for a run or a ride, and I'd often miss the good window entirely. I wanted an app that already knew what good conditions meant for each thing I like doing, and just told me when to go.
+It's easy to decide "I want to walk more" or "I should do this more often," but it's hard to notice when it's actually a good time to do it outside. Reading a forecast takes work, and the good windows slip by. Nice Day is meant to spot those times for you and put them on your calendar, so you actually do the things you want to do outside.
 
 ## Problems it solves
 

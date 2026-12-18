@@ -8,8 +8,8 @@ import { getProjects, projectHref } from '../lib/work';
 
 const photoProjects = (await getPhotoProjects()).slice(0, 3);
 const [featured, ...others] = photoProjects;
-// The first three projects (by `order` in src/content/projects). All of them are on /work/.
-const projects = (await getProjects()).slice(0, 3);
+// The first four projects (by `order` in src/content/projects). All of them are on /work/.
+const projects = (await getProjects()).slice(0, 4);
 
 const schema = [
   {

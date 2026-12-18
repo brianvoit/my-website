@@ -7,18 +7,18 @@ export const site = {
   // Home page title tag and meta description (search results and link previews)
   title: 'Brian Voit · Small, Useful Tools & Games from Minnesota',
   description:
-    'Brian Voit builds small, useful tools: a Firefox marketing panel, a daily poker trainer, and games to play with friends. Made in Minnesota.',
+    'Brian Voit builds small, useful tools: an SEO and ads browser panel, a card-game trainer, iPhone apps and games for friends. Made in Minnesota.',
 
   // Hero
   intro:
-    "I'm a digital marketer who builds the tools I wish already existed: a browser panel that puts SEO and ad data in one view, a daily poker trainer, and games to play with friends.",
+    "I'm a digital marketer who builds the tools I wish already existed: a browser panel that puts SEO and ad data in one view, a daily card-game trainer, iPhone apps for the weather and your time off, and games to play with friends.",
   openTo: '', // e.g. 'freelance projects'. Shows as a green pill in the hero.
 
   // Latest Work (the projects themselves are files in src/content/projects/)
   workIntro: 'Side projects, shipped. Some you can play, all you can read.',
 
   // Photography section on the home page
-  photographyIntro: '', // e.g. 'I photograph Minnesota state parks and the places in between.'
+  photographyIntro: "Photos from places I've been, one trip at a time.", // e.g. 'I photograph Minnesota state parks and the places in between.'
 
   // Say hi!
   contactIntro:
@@ -26,7 +26,7 @@ export const site = {
 
   // Links
   email: 'contact@brianvoit.com', // Shows the "Email me" button.
-  linkedin: '', // full URL. Shows the "LinkedIn" button.
+  linkedin: 'https://www.linkedin.com/in/brianvoit/', // full URL. Shows the "LinkedIn" button.
   github: 'https://github.com/brianvoit',
   opinions: 'https://bittersunshine.com',
   moreWork: 'https://github.com/brianvoit?tab=repositories',
