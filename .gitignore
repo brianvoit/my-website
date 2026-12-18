@@ -12,3 +12,4 @@ photo-sync/.venv
 photo-sync/.env
 __pycache__
 .pytest_cache
+!photo-sync/.env.example
