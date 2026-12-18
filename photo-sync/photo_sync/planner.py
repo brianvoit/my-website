@@ -46,6 +46,8 @@ class Plan:
     empty_albums: list[str] = field(default_factory=list)  # album titles with nothing to publish
     # Photos left out because of their format, by album title.
     skipped: dict[str, list[str]] = field(default_factory=dict)
+    # Videos left out (the site only shows photos), by album title.
+    videos: dict[str, int] = field(default_factory=dict)
 
     def describe(self) -> list[str]:
         lines = []
@@ -63,6 +65,8 @@ class Plan:
         for title, files in self.skipped.items():
             shown = ", ".join(files[:5]) + (f" and {len(files) - 5} more" if len(files) > 5 else "")
             lines.append(f"[skip] {title}: {len(files)} photo(s) not published (only {ALLOWED} are): {shown}")
+        for title, count in self.videos.items():
+            lines.append(f"[skip] {title}: {count} video(s) not published (the site only shows photos)")
         return lines
 
 
@@ -87,6 +91,8 @@ def build_plan(albums: list[LibraryAlbum], manifests: dict[str, dict]) -> Plan:
     for album in albums:
         if album.skipped:
             plan.skipped[album.title] = list(album.skipped)
+        if album.videos:
+            plan.videos[album.title] = album.videos
         if not album.photos:
             plan.empty_albums.append(album.title)
             continue

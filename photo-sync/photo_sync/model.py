@@ -33,3 +33,5 @@ class LibraryAlbum:
     photos: list[LibraryPhoto]  # only the publishable ones (see formats.py)
     # Photos left out because of their format, e.g. "DSC0042.ARW (RAW)".
     skipped: list[str] = field(default_factory=list)
+    # Videos in the album: never published, only counted for the log.
+    videos: int = 0

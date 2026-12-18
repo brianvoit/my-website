@@ -222,3 +222,12 @@ def test_an_album_of_only_raw_photos_publishes_nothing_and_hides_its_gallery(tmp
 
     plan, _ = run([LibraryAlbum("A2", "Woods", [], skipped=["DSC2.ARW (RAW)"])], content, store, tmp_path)
     assert plan.galleries == [] and "woods" not in manifest.read_all(content)
+
+
+def test_videos_are_counted_in_the_log_and_never_published(tmp_path):
+    lib, content, store = setup(tmp_path)
+    album = LibraryAlbum("A1", "Lake", [lib.photo("p1")], videos=2)
+    plan, _ = run([album], content, store, tmp_path)
+    assert plan.videos == {"Lake": 2}
+    assert "[skip] Lake: 2 video(s) not published (the site only shows photos)" in plan.describe()
+    assert [p["id"] for p in manifest.read_all(content)["lake"]["photos"]] == ["p1"]

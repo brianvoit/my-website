@@ -148,9 +148,12 @@ def read_albums(folder_name: str) -> list[LibraryAlbum]:
 
     albums = []
     for album in folders[0].album_info:
-        photos, skipped = [], []
+        photos, skipped, videos = [], [], 0
         for p in album.photos:
-            if p.ismovie or p.intrash:
+            if p.intrash:
+                continue
+            if p.ismovie:
+                videos += 1
                 continue
             # Judged by the original file, so an edited RAW photo is still a RAW photo.
             reason = skip_reason(p.uti_original, p.original_filename, is_raw=p.israw or p.raw_original)
@@ -158,5 +161,5 @@ def read_albums(folder_name: str) -> list[LibraryAlbum]:
                 skipped.append(f"{p.original_filename} ({reason})")
             else:
                 photos.append(_photo(p))
-        albums.append(LibraryAlbum(album.uuid, (album.title or "Untitled").strip(), photos, skipped))
+        albums.append(LibraryAlbum(album.uuid, (album.title or "Untitled").strip(), photos, skipped, videos))
     return albums
