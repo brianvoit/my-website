@@ -22,8 +22,10 @@ Whiskey Advent turns a whiskey advent calendar into a shared tasting. Each of th
 
 ## Why I built it
 
-TODO(Brian): Why did you build Whiskey Advent? Who's in the group, and how did you do the tasting before the app?
+A whiskey advent calendar is more fun when friends taste along, but our notes ended up scattered across group texts, and by Christmas nobody remembered what they'd thought of day 3. I wanted one place where the whole group could rate each pour, keep notes, and see how our tastes compared.
 
 ## Problems it solves
 
-TODO(Brian): What problems does it solve? For example: what got lost when everyone tasted separately, and what does the app make easier or more fun?
+- **Notes get lost.** Every rating and tasting note is kept in one place, pour by pour, December after December.
+- **Tasting on your own schedule, together.** Everyone opens the day when they can, and the comments and side-by-side ratings let the group talk about the same pour.
+- **The label doesn't decide the score.** You rate before you reveal what it was, so you're judging what's in the glass. Then the season stats show whose palate matches whose.

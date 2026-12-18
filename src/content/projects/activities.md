@@ -19,8 +19,10 @@ Activities tells you when the weather is right for the things you love to do. In
 
 ## Why I built it
 
-TODO(Brian): Why did you build Activities? What were you trying to plan when the forecast wasn't enough?
+In Minnesota, the weather decides most of my plans outside. I'd read the forecast, then try to work out whether tomorrow morning or Saturday afternoon was better for a run or a ride, and I'd often miss the good window entirely. I wanted an app that already knew what good conditions meant for each thing I like doing, and just told me when to go.
 
 ## Problems it solves
 
-TODO(Brian): What problems does it solve, and for whom? For example: what's hard about fitting outdoor plans around the weather today?
+- **Forecasts give you data, not decisions.** Hour-by-hour temperature, wind and rain are a lot to read. Activities turns them into a score for each activity and the best time to go.
+- **Good conditions are personal.** A cyclist cares about wind, a golfer about rain, and everyone has their own idea of too cold. You set the conditions for each activity.
+- **Good windows are easy to miss.** It looks across the week ahead and works around the times you've blocked off, so you hear about Thursday's perfect evening before it's gone.

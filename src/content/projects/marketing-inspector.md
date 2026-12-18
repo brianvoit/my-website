@@ -25,8 +25,10 @@ Marketing Inspector is a browser extension for people who do SEO and paid search
 
 ## Why I built it
 
-TODO(Brian): Why did you build Marketing Inspector? What were you doing before it existed, and what finally made you build it?
+I'm a digital marketer, and checking one page used to mean a dozen tabs: view source for the tags, Search Console for queries, GA4 for traffic, Google Ads for campaigns, PageSpeed for Core Web Vitals, and a rank tracker on top. I kept wishing all of it showed up on the page I was already looking at. Marketing Inspector is that panel.
 
 ## Problems it solves
 
-TODO(Brian): What problems does it solve, and for whom? For example: how many tools did checking one page used to take, and what does having it all in one panel change?
+- **Too many tools for one question.** "How is this page doing?" took a dozen tabs and a lot of copying and pasting. Now it's one panel, on the page itself.
+- **Context gets lost between tools.** Search queries, ad spend, traffic and technical SEO sit side by side, so you can see when you're paying for clicks on a query the page already ranks for, or when a slow page is costing you visitors.
+- **Built for people who check pages all day:** in-house marketers, agencies and freelancers doing SEO and paid search. Connect only the services you use, and your keys never leave your browser.

@@ -22,8 +22,10 @@ Match Duel is a prediction game for exactly two people. Send a friend an invite 
 
 ## Why I built it
 
-TODO(Brian): Why did you build Match Duel? Who did you play it with, and what was wrong with the prediction games that already existed?
+I wanted a way to follow the 2026 World Cup with a friend that meant more than filling out a bracket once and forgetting about it. Most prediction games are built for big office pools, where you lose track of everyone by the second week. I wanted one rival, every match, and a reason to talk about the tournament every day it was on.
 
 ## Problems it solves
 
-TODO(Brian): What problems does it solve? For example: what makes a one-on-one game more fun than a big office pool?
+- **Big pools go quiet.** In a pool of fifty, most people fall out of the race early and stop checking. One-on-one, every match is between you and the person you're playing.
+- **Everyone picks the favorite.** When two people can back the same team, most matches decide nothing. Draft picks mean one of you always has the other side, so every match counts.
+- **A bad start shouldn't end the game.** Points rise every round, up to 32 for the Final, and whoever is behind picks first, so it stays open until the last match.
