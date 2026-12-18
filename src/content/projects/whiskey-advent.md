@@ -1,6 +1,7 @@
 ---
 name: Whiskey Advent
 type: Web app
+category: LifestyleApplication
 summary: "A private advent calendar for whiskey tasting. A group rates 24 December pours, keeps tasting notes, and sees how their palates compare."
 order: 6
 links:

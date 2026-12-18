@@ -126,3 +126,17 @@ test('links inside the site use one URL form (with the trailing slash)', async (
     expect(bad, `links on ${url}`).toEqual([]);
   }
 });
+
+test('the home page lists its projects as unranked apps for search engines', async ({ page }) => {
+  await page.goto('/');
+  const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+  const list = data['@graph'].find((n: { '@type': string }) => n['@type'] === 'ItemList');
+  expect(list.itemListOrder).toBe('https://schema.org/ItemListUnordered');
+  expect(list.itemListElement.length).toBeGreaterThan(0);
+  for (const { item } of list.itemListElement) {
+    expect(item['@type']).toBe('SoftwareApplication');
+    expect(item['@id']).toMatch(/^https:\/\/www\.brianvoit\.com\/work\/[a-z0-9-]+\/#app$/);
+    expect(item.applicationCategory).toMatch(/Application$/);
+    expect(item.operatingSystem, `${item.name} needs a platform`).toBeTruthy();
+  }
+});

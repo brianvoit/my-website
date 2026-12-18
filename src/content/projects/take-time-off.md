@@ -1,6 +1,7 @@
 ---
 name: Take Time Off
 type: iPhone app
+category: BusinessApplication
 summary: "A PTO tracker and planner: know your balance on any date, get warned before days expire, and turn one PTO day into a four-day weekend."
 order: 4
 note: "In beta on TestFlight for iPhone. No account, no ads, no tracking."

@@ -1,6 +1,7 @@
 ---
 name: Daily Tables
 type: Web app
+category: GameApplication
 summary: "A daily card-game trainer: ten minutes of Hold'em, Blackjack or Gin Rummy, with every decision graded and explained in plain English."
 order: 1
 links:

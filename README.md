@@ -33,6 +33,7 @@ Each project is one file in [`src/content/projects/`](src/content/projects/), an
 ---
 name: Daily Tables                 # the title everywhere
 type: Web app                      # the small label above it
+category: GameApplication          # for search engines: GameApplication, BusinessApplication, LifestyleApplication, ...
 summary: "One or two sentences."   # the tile, the page intro, and the search/social description (50–160 characters)
 order: 1                           # position in every list; the home page shows the first four
 links:                             # optional: the buttons at the top of the page; the first is the big

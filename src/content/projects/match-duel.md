@@ -1,6 +1,7 @@
 ---
 name: Match Duel
 type: Web game
+category: GameApplication
 summary: "A head-to-head World Cup prediction game for two friends. Draft picks for every match, with points that escalate all the way to the Final."
 order: 5
 links:

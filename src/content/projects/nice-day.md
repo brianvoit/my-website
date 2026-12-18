@@ -1,6 +1,7 @@
 ---
 name: Nice Day
 type: iPhone & Mac app
+category: LifestyleApplication
 summary: "Pick the things you love to do outside, and Nice Day finds the best weather windows to do them, inside the hours you're actually free."
 order: 3
 links:

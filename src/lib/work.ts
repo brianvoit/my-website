@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { site } from '../site.config';
 
 export type Project = CollectionEntry<'projects'>;
 
@@ -17,3 +18,32 @@ export function projectHref(project: Project): string {
 
 /** The tile colors rotate terracotta → sage → mustard. */
 export const TONES = ['t1', 't2', 't3'] as const;
+
+/** Where each kind of project runs, for search engines (schema.org operatingSystem). */
+const PLATFORMS: Record<string, string> = {
+  'Web app': 'Web browser',
+  'Web game': 'Web browser',
+  'Browser extension': 'Firefox, Chrome',
+  'iPhone app': 'iOS',
+  'iPhone & Mac app': 'iOS, macOS',
+};
+
+/** The project as schema.org structured data. Its @id lets other pages point at it. */
+export function appSchema(project: Project) {
+  const { name, type, category, summary, links, source } = project.data;
+  const pageUrl = `${site.url}${projectHref(project)}`;
+  const elsewhere = [...links.map((l) => l.href), source].filter((u): u is string => !!u);
+  return {
+    '@type': 'SoftwareApplication',
+    '@id': `${pageUrl}#app`,
+    name,
+    description: summary,
+    applicationCategory: category,
+    applicationSubCategory: type,
+    ...(PLATFORMS[type] && { operatingSystem: PLATFORMS[type] }),
+    url: links[0]?.href ?? pageUrl,
+    mainEntityOfPage: pageUrl,
+    author: { '@id': `${site.url}/#person` },
+    ...(elsewhere.length && { sameAs: elsewhere }),
+  };
+}

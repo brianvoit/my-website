@@ -60,6 +60,12 @@ const projects = defineCollection({
     name: z.string(),
     // Short label above the name, e.g. 'Web app'.
     type: z.string(),
+    // What kind of app it is, for search engines (schema.org applicationCategory).
+    category: z.enum([
+      'GameApplication', 'BusinessApplication', 'LifestyleApplication', 'FinanceApplication',
+      'UtilitiesApplication', 'DeveloperApplication', 'SportsApplication', 'HealthApplication',
+      'EducationalApplication', 'TravelApplication', 'EntertainmentApplication', 'SocialNetworkingApplication',
+    ]),
     // One or two sentences: the tile on the home page, the page intro, and the search/social
     // description (which is why it must fit in a search result).
     summary: z.string().min(50).max(160),

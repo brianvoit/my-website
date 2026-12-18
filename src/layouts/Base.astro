@@ -44,6 +44,7 @@ const person = {
   name: site.name,
   url: `${site.url}/`,
   jobTitle: 'Digital marketer',
+  ...(site.email && { email: `mailto:${site.email}` }),
   address: { '@type': 'PostalAddress', addressRegion: 'MN', addressCountry: 'US' },
   sameAs: [site.github, site.opinions, site.linkedin].filter(Boolean),
 };
@@ -89,7 +90,8 @@ const jsonLd = noindex ? null : { '@context': 'https://schema.org', '@graph': [p
   </head>
   <body>
     <Header current={current} onHero={heroHeader} />
-    <slot />
+    <!-- Grows to fill the window, so the footer sits at the bottom on short pages. -->
+    <div class="page"><slot /></div>
     <Contact />
   </body>
 </html>

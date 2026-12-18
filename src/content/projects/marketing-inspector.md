@@ -1,6 +1,7 @@
 ---
 name: Marketing Inspector
 type: Browser extension
+category: BusinessApplication
 summary: "On-page SEO, Search Console, GA4, Google Ads, rank tracking, backlinks and Core Web Vitals in one browser panel. One tab instead of twelve."
 order: 2
 links:

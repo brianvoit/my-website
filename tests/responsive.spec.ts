@@ -92,11 +92,11 @@ test('project gallery uses 1, 2 or 3 columns depending on width', async ({ page 
   expect(columns).toBe(expected);
 });
 
-test('Latest Work tiles keep the number, text and button inside the tile', async ({ page }) => {
+test('Latest Work tiles keep the text and button inside the tile', async ({ page }) => {
   await page.goto('/');
   for (const tile of await page.locator('.project').all()) {
     const box = (await tile.boundingBox())!;
-    for (const part of ['.num', '.project-name', '.project-cta']) {
+    for (const part of ['.project-name', '.project-cta']) {
       if (!(await tile.locator(part).count())) continue; // a project with nothing to try yet has no button
       const b = (await tile.locator(part).boundingBox())!;
       expect(b.x).toBeGreaterThanOrEqual(box.x - 1);
@@ -126,4 +126,35 @@ test('hero name stays readable: big on desktop, not overflowing on phones', asyn
   const width = page.viewportSize()!.width;
   const size = parseFloat(await page.locator('.hero-name').evaluate((el) => getComputedStyle(el).fontSize));
   expect(size).toBeGreaterThanOrEqual(width < 500 ? 64 : 140);
+});
+
+test('the footer reaches the bottom of the window on short pages', async ({ page }) => {
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 2400 });
+  await page.goto('/photography/');
+  const bottom = await page.locator('footer').evaluate((el) => el.getBoundingClientRect().bottom);
+  expect(Math.abs(bottom - 2400)).toBeLessThanOrEqual(1);
+});
+
+test('page titles leave room for their descenders (g, p, y)', async ({ page }) => {
+  await page.goto('/photography/');
+  await page.evaluate(() => document.fonts.ready);
+  const gap = await page.locator('.page-title').evaluate((h) => {
+    const cs = getComputedStyle(h);
+    const ctx = document.createElement('canvas').getContext('2d')!;
+    ctx.font = `${cs.fontSize} ${cs.fontFamily}`;
+    const descent = ctx.measureText(h.textContent ?? '').actualBoundingBoxDescent;
+    const mark = document.createElement('span');
+    mark.style.cssText = 'display:inline-block;width:0;height:0';
+    h.appendChild(mark);
+    const baseline = mark.getBoundingClientRect().top;
+    mark.remove();
+    return h.nextElementSibling!.getBoundingClientRect().top - (baseline + descent);
+  });
+  expect(gap, 'space between the lowest descender and the next line').toBeGreaterThanOrEqual(8);
+});
+
+test('project tiles carry no numbers: the projects are not ranked', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.project .num')).toHaveCount(0);
+  for (const text of await page.locator('.project').allInnerTexts()) expect(text).not.toMatch(/^\s*0\d/);
 });

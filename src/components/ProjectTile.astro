@@ -4,7 +4,7 @@ import { displayWidthEm } from '../lib/fit';
 
 interface Props {
   project: Project;
-  /** Position in the list, from 0: sets the number and the color. */
+  /** Position in the list, from 0: sets the tile's color. */
   index: number;
   /** Heading level for the project name: one below the heading of the section it sits in. */
   headingLevel: 2 | 3;
@@ -23,7 +23,6 @@ const fit = (displayWidthEm(name) * 1.02).toFixed(3);
   whole tile clickable); the button goes straight to the first "try it" link, if there is one.
 -->
 <article class:list={['project', TONES[index % TONES.length]]}>
-  <span class="num fat" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
   <span class="project-body">
     <span class="project-type">{type}</span>
     <Heading class="project-name fat" style={`--fit: ${fit}`}><a class="project-link" href={projectHref(project)}>{name}</a></Heading>
@@ -35,15 +34,14 @@ const fit = (displayWidthEm(name) * 1.02).toFixed(3);
 <style>
   .project {
     position: relative;
-    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 20px 36px;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 20px 36px;
     border-radius: 48px; padding: 36px 40px;
     transition: transform .2s ease;
   }
   .project:hover { transform: translateX(10px); }
-  .t1 { background: var(--t1-bg); color: var(--t1-fg); --num: var(--t1-num); --btn-bg: var(--t1-btn-bg); --btn-fg: var(--t1-btn-fg); }
-  .t2 { background: var(--t2-bg); color: var(--t2-fg); --num: var(--t2-num); --btn-bg: var(--t2-btn-bg); --btn-fg: var(--t2-btn-fg); }
-  .t3 { background: var(--t3-bg); color: var(--t3-fg); --num: var(--t3-num); --btn-bg: var(--t3-btn-bg); --btn-fg: var(--t3-btn-fg); }
-  .num { font-size: 120px; line-height: .8; color: var(--num); }
+  .t1 { background: var(--t1-bg); color: var(--t1-fg); --btn-bg: var(--t1-btn-bg); --btn-fg: var(--t1-btn-fg); }
+  .t2 { background: var(--t2-bg); color: var(--t2-fg); --btn-bg: var(--t2-btn-bg); --btn-fg: var(--t2-btn-fg); }
+  .t3 { background: var(--t3-bg); color: var(--t3-fg); --btn-bg: var(--t3-btn-bg); --btn-fg: var(--t3-btn-fg); }
   /* A container, so the name can size itself to this column's width (cqi). */
   .project-body { min-width: 0; display: flex; flex-direction: column; gap: 4px; container-type: inline-size; }
   .project-type { font-weight: 900; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; }
@@ -72,13 +70,12 @@ const fit = (displayWidthEm(name) * 1.02).toFixed(3);
 
   /* Tablets: button moves under the text, lined up with it. */
   @media (max-width: 900px) {
-    .project { grid-template-columns: auto minmax(0, 1fr); }
-    .project-cta { grid-column: 2; justify-self: start; }
+    .project { grid-template-columns: minmax(0, 1fr); }
+    .project-cta { justify-self: start; }
   }
   @media (max-width: 640px) {
     .project { grid-template-columns: minmax(0, 1fr); padding: 28px 24px; border-radius: 36px; }
-    .project-cta { grid-column: 1; white-space: normal; }
-    .num { font-size: 64px; }
+    .project-cta { white-space: normal; }
     .project-desc { font-size: 17px; }
   }
 </style>

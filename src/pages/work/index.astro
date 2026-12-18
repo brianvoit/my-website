@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import ProjectTile from '../../components/ProjectTile.astro';
 import { site } from '../../site.config';
-import { getProjects, projectHref } from '../../lib/work';
+import { getProjects, projectHref, appSchema } from '../../lib/work';
 
 const projects = await getProjects();
 const pageUrl = `${site.url}/work/`;
@@ -13,7 +13,7 @@ const schema = [
     name: `Work by ${site.name}`,
     isPartOf: { '@id': `${site.url}/#website` },
     author: { '@id': `${site.url}/#person` },
-    hasPart: projects.map((p) => ({ '@type': 'CreativeWork', name: p.data.name, url: `${site.url}${projectHref(p)}` })),
+    hasPart: projects.map((p) => appSchema(p)),
   },
   {
     '@type': 'BreadcrumbList',
